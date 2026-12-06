@@ -1,8 +1,38 @@
-import { createClient } from '@supabase/supabase-js'
+// Mock Supabase Client เพื่อไม่ให้โค้ดส่วนอื่นพังตอนเรียกใช้งาน
+const createMockQueryBuilder = () => {
+  const builder = {
+    select: () => builder,
+    insert: () => builder,
+    update: () => builder,
+    delete: () => builder,
+    eq: () => builder,
+    neq: () => builder,
+    gt: () => builder,
+    gte: () => builder,
+    lt: () => builder,
+    lte: () => builder,
+    like: () => builder,
+    ilike: () => builder,
+    in: () => builder,
+    order: () => builder,
+    limit: () => builder,
+    single: () => Promise.resolve({ data: null, error: null }),
+    then: (resolve) => resolve({ data: [], error: null }),
+  }
+  return builder
+}
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co'
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key'
-
-export const supabase = supabaseUrl.includes('placeholder') 
-  ? null 
-  : createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } })
+export const supabase = {
+  auth: {
+    getSession: () => Promise.resolve({ data: { session: null }, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+    signInWithPassword: () => Promise.resolve({ error: null }),
+    signOut: () => Promise.resolve({ error: null }),
+  },
+  from: () => createMockQueryBuilder(),
+  channel: () => ({
+    on: () => ({ subscribe: () => {} }),
+    subscribe: () => {},
+  }),
+  removeChannel: () => {},
+}
