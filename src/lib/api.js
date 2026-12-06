@@ -1,0 +1,21 @@
+async function req(path, opts = {}) {
+  const r = await fetch(path, {
+    credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' },
+    ...opts,
+  })
+  let data = null
+  try { data = await r.json() } catch {}
+  if (!r.ok) {
+    const e = new Error((data && data.error) || 'http_' + r.status)
+    e.status = r.status
+    throw e
+  }
+  return data
+}
+
+export const getMe = () => req('/api/me')
+export const createStore = (name, pin) =>
+  req('/api/store', { method: 'POST', body: JSON.stringify({ name, pin }) })
+export const logout = () => req('/api/auth/logout', { method: 'POST' })
+export const loginWithGoogle = () => { window.location.href = '/api/auth/google' }

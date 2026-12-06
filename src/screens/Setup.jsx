@@ -1,6 +1,13 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { createStore } from '../lib/api'
 import { inputCls, bigBtn } from './ui'
+
+const MSG = {
+  bad_name: 'ชื่อร้านต้องมี 1-60 ตัวอักษร',
+  bad_pin: 'PIN ต้องเป็นตัวเลข 4-6 หลัก',
+  already_has_store: 'บัญชีนี้มีร้านแล้ว',
+  unauthorized: 'หมดเวลาเข้าสู่ระบบ กรุณาล็อกอินใหม่',
+}
 
 export default function Setup({ onDone }) {
   const [name, setName] = useState('')
@@ -8,24 +15,28 @@ export default function Setup({ onDone }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
 
-  const create = async () => {
+  const submit = async () => {
     setBusy(true); setMsg('')
-    const { error } = await supabase.rpc('create_store', { p_name: name.trim(), p_owner_pin: pin })
-    if (error) { setBusy(false); return setMsg(error.message) }
-    onDone()
+    try {
+      await createStore(name.trim(), pin)
+      await onDone()
+    } catch (e) {
+      if (e.message === 'already_has_store') return onDone()
+      setMsg(MSG[e.message] || 'สร้างร้านไม่สำเร็จ ลองใหม่อีกครั้ง')
+    } finally { setBusy(false) }
   }
 
   return (
     <div className="h-dvh flex items-center justify-center bg-amber-50 p-4">
       <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-sm space-y-4">
-        <h1 className="text-2xl font-bold">ตั้งค่าร้านของคุณ</h1>
-        <label className="block"><span className="text-lg">ชื่อร้าน</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls + ' mt-1'} /></label>
-        <label className="block"><span className="text-lg">PIN เจ้าของ (ตัวเลข 4–6 หลัก)</span>
-          <input type="password" inputMode="numeric" maxLength={6} value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' mt-1 tracking-widest'} /></label>
-        <p className="text-stone-500">ใช้ PIN นี้ยกเลิกบิลและจัดการพนักงาน ทดลองใช้ฟรี 30 วัน</p>
-        <button onClick={create} disabled={busy || !name.trim() || pin.length < 4} className={bigBtn}>เริ่มใช้งาน</button>
+        <h1 className="text-2xl font-bold text-emerald-700">ตั้งค่าร้านใหม่</h1>
+        <input className={inputCls} placeholder="ชื่อร้าน" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={inputCls} type="password" inputMode="numeric" maxLength={6}
+          placeholder="PIN เจ้าของ 4-6 หลัก" value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
+        <button onClick={submit} disabled={busy || !name.trim() || pin.length < 4} className={bigBtn}>
+          {busy ? 'กำลังสร้าง…' : 'สร้างร้าน'}
+        </button>
         {msg && <p className="text-rose-600">{msg}</p>}
       </div>
     </div>
