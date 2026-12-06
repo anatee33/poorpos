@@ -54,4 +54,4 @@ export async function onRequestDelete({ request, env }) {
   // ลบได้เฉพาะสินค้าของร้านตัวเองเท่านั้น
   await env.DB.prepare('DELETE FROM products WHERE id = ?1 AND store_id = ?2').bind(id, store.id).run()
   return json({ ok: true })
-}open -a TextEdit functions/api/products.js
+}
