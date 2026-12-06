@@ -22,7 +22,8 @@ export async function onRequestPost({ request, env }) {
     ])
   } catch (e) {
     if (/UNIQUE/i.test(String(e))) return json({ error: 'already_has_store' }, 409)
-    return json({ error: 'db_error', detail: String(e.message || e) }, 500) // เอา detail ออกก่อนเปิดขายจริง
+        console.error(e)
+    return json({ error: 'db_error' }, 500)
   }
   return json({ ok: true }, 201)
 }
