@@ -19,3 +19,9 @@ export const createStore = (name, pin) =>
   req('/api/store', { method: 'POST', body: JSON.stringify({ name, pin }) })
 export const logout = () => req('/api/auth/logout', { method: 'POST' })
 export const loginWithGoogle = () => { window.location.href = '/api/auth/google' }
+
+export const getProducts = () => req('/api/products').then((d) => d.products)
+export const addProduct = (p) =>
+  req('/api/products', { method: 'POST', body: JSON.stringify(p) }).then((d) => d.product)
+export const deleteProduct = (id) =>
+  req('/api/products?id=' + encodeURIComponent(id), { method: 'DELETE' })

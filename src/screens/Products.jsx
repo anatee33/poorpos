@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { addProduct, deleteProduct } from '../lib/api'
 import { baht, toSatang } from '../lib/money'
 import { Empty, inputCls } from './ui'
 
 const ICONS = ['💧','🥤','☕','🍼','🥛','🍺','🍜','🍚','🥚','🍞','🍪','🍫','🍬','🍦','🧼','🛁','🧻','🧴','🔋','📦']
-const COLS = 'id,name,price,category,icon'
 
 export default function Products({ store, products, setProducts, expired, say }) {
   const [name, setName] = useState('')
@@ -16,21 +15,31 @@ export default function Products({ store, products, setProducts, expired, say })
 
   const add = async () => {
     setBusy(true)
-    const { data, error } = await supabase.from('products')
-      .insert({ store_id: store.id, name: name.trim(), price: toSatang(price), category, icon })
-      .select(COLS).single()
-    setBusy(false)
-    if (error) return say('เพิ่มไม่สำเร็จ: ' + error.message)
-    setProducts((p) => [...p, data])
-    say('✅ เพิ่ม “' + data.name + '” แล้ว')
-    setName(''); setPrice('')
+    try {
+      const data = await addProduct({
+        name: name.trim(),
+        price: Math.round(toSatang(price)),
+        category,
+        icon,
+      })
+      setProducts((p) => [...p, data])
+      say('✅ เพิ่ม “' + data.name + '” แล้ว')
+      setName(''); setPrice('')
+    } catch (e) {
+      say('เพิ่มไม่สำเร็จ: ' + e.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const remove = async (p) => {
     if (!window.confirm('ลบ “' + p.name + '” ออกจากร้านใช่ไหม?')) return
-    const { error } = await supabase.from('products').delete().eq('id', p.id)
-    if (error) return say('ลบไม่สำเร็จ: ' + error.message)
-    setProducts((ps) => ps.filter((x) => x.id !== p.id))
+    try {
+      await deleteProduct(p.id)
+      setProducts((ps) => ps.filter((x) => x.id !== p.id))
+    } catch (e) {
+      say('ลบไม่สำเร็จ: ' + e.message)
+    }
   }
 
   return (
