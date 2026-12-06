@@ -1,4 +1,3 @@
-// Mock Supabase Client พร้อมรองรับ OAuth
 const createMockQueryBuilder = () => {
   const builder = {
     select: () => builder,
@@ -28,6 +27,7 @@ export const supabase = {
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     signInWithPassword: () => Promise.resolve({ error: null }),
     signInWithOAuth: () => Promise.resolve({ data: { url: '' }, error: null }),
+    signInWithOtp: () => Promise.resolve({ error: null }),
     signOut: () => Promise.resolve({ error: null }),
   },
   from: () => createMockQueryBuilder(),
