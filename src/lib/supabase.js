@@ -1,4 +1,4 @@
-// Mock Supabase Client เพื่อไม่ให้โค้ดส่วนอื่นพังตอนเรียกใช้งาน
+// Mock Supabase Client พร้อมรองรับ OAuth
 const createMockQueryBuilder = () => {
   const builder = {
     select: () => builder,
@@ -27,6 +27,7 @@ export const supabase = {
     getSession: () => Promise.resolve({ data: { session: null }, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     signInWithPassword: () => Promise.resolve({ error: null }),
+    signInWithOAuth: () => Promise.resolve({ data: { url: '' }, error: null }),
     signOut: () => Promise.resolve({ error: null }),
   },
   from: () => createMockQueryBuilder(),
