@@ -1,0 +1,112 @@
+import { useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { baht, toSatang, sumTotal, sumQty } from '../lib/money'
+import { Empty } from './ui'
+import PayModal from './PayModal'
+import { queue, isNet } from '../lib/queue'
+
+export default function Sell({ store, products, cart, setCart, expired, say, reload, onQueued }) {
+  const [cat, setCat] = useState('ทั้งหมด')
+  const [sheet, setSheet] = useState(false)
+  const [paying, setPaying] = useState(false)
+  const cats = ['ทั้งหมด', ...store.categories.filter((c) => products.some((p) => p.category === c))]
+  const list = cat === 'ทั้งหมด' ? products : products.filter((p) => p.category === cat)
+  const total = sumTotal(cart)
+  const count = sumQty(cart)
+
+  const add = (p) => {
+    navigator.vibrate?.(20)
+    setCart((c) => c.some((x) => x.i === p.id)
+      ? c.map((x) => (x.i === p.id ? { ...x, q: x.q + 1 } : x))
+      : [...c, { i: p.id, n: p.name, p: p.price, q: 1, icon: p.icon }])
+  }
+  const qty = (i, d) => setCart((c) => c.map((x) => (x.i === i ? { ...x, q: x.q + d } : x)).filter((x) => x.q > 0))
+  const openPay = () => { setSheet(false); setPaying(true) }
+
+  const save = async (received, pay = 0) => {
+    const sale = {
+      id: crypto.randomUUID(), store_id: store.id, created_at: new Date().toISOString(), total, received, pay,
+      items: cart.map(({ i, n, p, q }) => ({ i, n, p, q })),
+    }
+    const { error } = await supabase.from('sales').insert(sale)
+    if (error) {
+      if (!isNet(error)) { say('บันทึกไม่สำเร็จ: ' + error.message); return false }
+      try { await queue.add(sale) } catch { say('บันทึกไม่สำเร็จ (เก็บในเครื่องไม่ได้)'); return false }
+      onQueued()
+      say('📴 ออฟไลน์ เก็บบิลในเครื่องแล้ว จะส่งขึ้นเองเมื่อมีเน็ต')
+    }
+    setCart([]); return true
+  }
+
+  return (
+    <div className="h-full flex flex-col">
+      <div className="flex gap-2 overflow-x-auto px-4 py-3 shrink-0">
+        {cats.map((c) => (
+          <button key={c} onClick={() => setCat(c)}
+            className={'shrink-0 px-5 h-12 rounded-full text-lg font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
+        ))}
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 pb-4">
+        {list.length === 0 ? <Empty icon="📦" text="ยังไม่มีสินค้า ไปเพิ่มที่เมนู “สินค้า”" /> : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+            {list.map((p) => {
+              const n = cart.find((x) => x.i === p.id)?.q || 0
+              return (
+                <button key={p.id} onClick={() => add(p)}
+                  className={'relative bg-white rounded-2xl p-4 flex flex-col items-center gap-1 shadow-sm border-2 active:scale-95 ' + (n ? 'border-emerald-500' : 'border-transparent')}>
+                  {n > 0 && <span className="absolute top-2 right-2 bg-emerald-600 text-white text-lg font-bold rounded-full min-w-9 h-9 px-2 flex items-center justify-center">{n}</span>}
+                  <span className="text-6xl leading-none py-2">{p.icon}</span>
+                  <span className="text-lg font-medium text-center leading-tight line-clamp-2">{p.name}</span>
+                  <span className="text-2xl font-bold text-emerald-700">{baht(p.price)}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white border-t-2 border-stone-200 p-3 flex gap-3 shrink-0">
+        <button onClick={() => setSheet(true)} disabled={!count} className="flex-1 h-16 rounded-2xl border-2 border-stone-300 text-left px-4 disabled:opacity-50">
+          <div className="text-sm text-stone-500">🧺 ตะกร้า {count} ชิ้น (แตะเพื่อดู)</div>
+          <div className="text-2xl font-bold">{baht(total)}</div>
+        </button>
+        <button onClick={openPay} disabled={!count || expired} className="h-16 px-6 rounded-2xl bg-emerald-600 text-white text-2xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
+      </div>
+
+      {sheet && (
+        <div className="fixed inset-0 z-40 bg-black/40 flex items-end" onClick={() => setSheet(false)}>
+          <div className="bg-white w-full max-h-[85dvh] rounded-t-3xl flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 py-3 border-b-2 border-stone-100">
+              <h2 className="text-2xl font-bold">🧺 ตะกร้า</h2>
+              <div className="flex gap-2">
+                <button onClick={() => { if (window.confirm('ล้างตะกร้าทั้งหมดใช่ไหม?')) { setCart([]); setSheet(false) } }} className="h-11 px-4 rounded-xl text-rose-600 bg-rose-50 text-lg">ล้าง</button>
+                <button onClick={() => setSheet(false)} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto px-4">
+              {cart.map((x) => (
+                <div key={x.i} className="flex items-center gap-3 py-3 border-b border-stone-100">
+                  <span className="text-4xl">{x.icon}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-lg font-medium truncate">{x.n}</div>
+                    <div className="text-stone-500">{baht(x.p)} × {x.q} = <b className="text-stone-800">{baht(x.p * x.q)}</b></div>
+                  </div>
+                  <button onClick={() => qty(x.i, -1)} className="w-11 h-11 rounded-xl bg-stone-100 text-2xl font-bold">−</button>
+                  <span className="w-7 text-center text-xl font-bold">{x.q}</span>
+                  <button onClick={() => qty(x.i, 1)} className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 text-2xl font-bold">+</button>
+                </div>
+              ))}
+            </div>
+            <div className="p-4 border-t-2 border-stone-100 space-y-3">
+              <div className="flex justify-between items-end"><span className="text-xl text-stone-500">รวมทั้งหมด</span><span className="text-4xl font-bold text-emerald-700">{baht(total)}</span></div>
+              <button onClick={openPay} disabled={!count || expired} className="w-full h-20 rounded-2xl bg-emerald-600 text-white text-3xl font-bold disabled:bg-stone-300">💵 ชำระเงิน</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {paying && <PayModal store={store} total={total} onClose={() => setPaying(false)} onConfirm={save} reload={reload} say={say} />}
+    </div>
+  )
+}

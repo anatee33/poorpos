@@ -1,0 +1,16 @@
+// service worker แบบเรียบง่าย: ลองเน็ตก่อน ถ้าไม่มีเน็ตใช้ของที่เคยโหลดไว้ (เฉพาะไฟล์ของเว็บเราเอง ไม่แตะ API ของ Supabase)
+const C = 'poorpos-v1'
+self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+))
+self.addEventListener('fetch', (e) => {
+  const r = e.request
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return
+  e.respondWith(
+    fetch(r).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(C).then((c) => c.put(r, copy)) }
+      return res
+    }).catch(() => caches.match(r).then((m) => m || (r.mode === 'navigate' ? caches.match('/') : Response.error())))
+  )
+})

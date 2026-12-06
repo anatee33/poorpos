@@ -1,0 +1,80 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { sumQty } from '../lib/money'
+import Sell from './Sell'
+import Products from './Products'
+import Summary from './Summary'
+import { queue, isNet } from '../lib/queue'
+
+const COLS = 'id,name,price,category,icon'
+
+export default function Shop({ store, reload }) {
+  const key = 'pp_products_' + store.id
+  const [tab, setTab] = useState('sell')
+  const [cart, setCart] = useState([])
+  const [toast, setToast] = useState('')
+  const [pending, setPending] = useState(0)
+  const [products, setProducts] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(key)) || [] } catch { return [] }
+  })
+  const expired = new Date(store.expires_at) < new Date()
+  const say = (m) => { setToast(m); setTimeout(() => setToast(''), 2500) }
+
+  useEffect(() => {
+    supabase.from('products').select(COLS).eq('store_id', store.id).order('id')
+      .then(({ data }) => data && setProducts(data))
+  }, [store.id])
+  const countPending = useCallback(async () => {
+    try { setPending((await queue.all()).length) } catch {}
+  }, [])
+
+  // ส่งบิลที่ค้างในเครื่องขึ้น Supabase (บิลซ้ำ = 23505 ถือว่าส่งสำเร็จแล้ว)
+  const flush = useCallback(async () => {
+    try {
+      for (const row of await queue.all()) {
+        const { error } = await supabase.from('sales').insert(row)
+        if (error && error.code !== '23505') { if (isNet(error)) break; continue }
+        await queue.remove(row.id)
+      }
+    } catch {}
+    countPending()
+  }, [countPending])
+
+  useEffect(() => {
+    flush()
+    window.addEventListener('online', flush)
+    const t = setInterval(flush, 60000)
+    return () => { window.removeEventListener('online', flush); clearInterval(t) }
+  }, [flush])
+
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(products)) } catch {} }, [key, products])
+
+  const tabs = [['sell', '🛍️', 'ขายของ'], ['products', '📦', 'สินค้า'], ['summary', '📊', 'ยอดวันนี้']]
+  return (
+    <div className="h-dvh flex flex-col bg-amber-50 text-stone-800 select-none">
+      <header className="bg-emerald-600 text-white px-4 py-3 flex justify-between items-center shadow">
+        <h1 className="text-2xl font-bold truncate">🛒 {store.name}</h1>
+        {pending > 0 && <span className="bg-amber-300 text-stone-800 text-sm font-bold rounded-full px-3 py-1 shrink-0">⏳ รอส่ง {pending}</span>}
+        <button onClick={() => supabase.auth.signOut()} className="text-emerald-50 underline">ออก</button>
+      </header>
+      {expired && <div className="bg-rose-600 text-white text-center py-2">แพ็กเกจหมดอายุ ดูข้อมูลได้อย่างเดียว</div>}
+      <main className="flex-1 overflow-hidden">
+        {tab === 'sell' && <Sell store={store} products={products} cart={cart} setCart={setCart} expired={expired} say={say} reload={reload} onQueued={countPending} />}
+        {tab === 'summary' && <Summary store={store} expired={expired} say={say} />}
+        {tab === 'products' && <Products store={store} products={products} setProducts={setProducts} expired={expired} say={say} />}
+      </main>
+      <nav className="bg-white border-t-2 border-stone-200 grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
+        {tabs.map(([k, icon, label]) => (
+          <button key={k} onClick={() => setTab(k)}
+            className={'relative h-20 flex flex-col items-center justify-center text-lg font-semibold ' + (tab === k ? 'text-emerald-700 bg-emerald-50' : 'text-stone-500')}>
+            <span className="text-3xl">{icon}</span>{label}
+            {k === 'sell' && tab !== 'sell' && cart.length > 0 && (
+              <span className="absolute top-2 right-[30%] bg-rose-500 text-white text-sm rounded-full min-w-6 h-6 px-1 flex items-center justify-center">{sumQty(cart)}</span>
+            )}
+          </button>
+        ))}
+      </nav>
+      {toast && <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-stone-800 text-white text-lg px-6 py-3 rounded-full shadow-lg">{toast}</div>}
+    </div>
+  )
+}
