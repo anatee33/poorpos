@@ -20,9 +20,9 @@ export async function onRequestPost({ request, env }) {
       env.DB.prepare("INSERT INTO staff (store_id, name, role, pin_hash) SELECT id, 'เจ้าของ', 1, ?2 FROM stores WHERE owner_id = ?1")
         .bind(uid, pinHash),
     ])
-  } catch (e) {
+   } catch (e) {
     if (/UNIQUE/i.test(String(e))) return json({ error: 'already_has_store' }, 409)
-        console.error(e)
+    console.error(e)
     return json({ error: 'db_error' }, 500)
   }
   return json({ ok: true }, 201)
