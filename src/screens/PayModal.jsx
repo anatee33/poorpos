@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { supabase } from '../lib/supabase'
+import { updateStore } from '../lib/api'
 import { baht, toSatang } from '../lib/money'
 import { promptPayPayload } from '../lib/promptpay'
 import { Modal, inputCls } from './ui'
@@ -34,9 +34,13 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
 
   const saveId = async () => {
     setBusy(true)
-    const { error } = await supabase.from('stores').update({ promptpay_id: ppId }).eq('id', store.id)
+    try {
+      await updateStore({ promptpay_id: ppId })
+    } catch (e) {
+      setBusy(false)
+      return say(e.status === 401 ? 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่' : 'บันทึกเลขพร้อมเพย์ไม่สำเร็จ')
+    }
     setBusy(false)
-    if (error) return say('บันทึกไม่สำเร็จ: ' + error.message)
     setEditId(false)
     reload()
   }

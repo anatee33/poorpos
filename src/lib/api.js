@@ -17,6 +17,8 @@ async function req(path, opts = {}) {
 export const getMe = () => req('/api/me')
 export const createStore = (name, pin) =>
   req('/api/store', { method: 'POST', body: JSON.stringify({ name, pin }) })
+export const updateStore = (fields) =>
+  req('/api/store', { method: 'PATCH', body: JSON.stringify(fields) })
 export const logout = () => req('/api/auth/logout', { method: 'POST' })
 export const loginWithGoogle = () => { window.location.href = '/api/auth/google' }
 

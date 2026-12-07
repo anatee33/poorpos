@@ -27,3 +27,21 @@ export async function onRequestPost({ request, env }) {
   }
   return json({ ok: true }, 201)
 }
+
+// แก้ข้อมูลร้านของตัวเอง ตอนนี้รองรับเฉพาะเลขพร้อมเพย์ (ส่ง null เพื่อลบ)
+export async function onRequestPatch({ request, env }) {
+  const uid = await readSession(request, env)
+  if (!uid) return json({ error: 'unauthorized' }, 401)
+  let b
+  try { b = await request.json() } catch { return json({ error: 'bad_json' }, 400) }
+  const pp = b.promptpay_id === null ? null : String(b.promptpay_id ?? '')
+  if (pp !== null && !/^(\d{10}|\d{13}|\d{15})$/.test(pp)) return json({ error: 'bad_promptpay_id' }, 400)
+  try {
+    const r = await env.DB.prepare('UPDATE stores SET promptpay_id = ?1 WHERE owner_id = ?2').bind(pp, uid).run()
+    if (!r.meta || !r.meta.changes) return json({ error: 'no_store' }, 404)
+  } catch (e) {
+    console.error(e)
+    return json({ error: 'db_error' }, 500)
+  }
+  return json({ ok: true })
+}
