@@ -1,14 +1,26 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getSummary } from '../lib/api'
+import { getSummary, voidSale } from '../lib/api'
 import { baht } from '../lib/money'
-import { Empty } from './ui'
+import { Empty, Modal, inputCls } from './ui'
 
 const bkk = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
+
+const VOID_ERR = {
+  bad_pin: 'PIN ไม่ถูกต้อง',
+  locked: 'ใส่ PIN ผิดหลายครั้ง ล็อกไว้ 5 นาที',
+  already_voided: 'บิลนี้ถูกยกเลิกไปแล้ว',
+  not_found: 'ไม่พบบิลนี้',
+  no_staff: 'ไม่พบ PIN เจ้าของร้าน',
+  unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
+}
 
 export default function Summary({ say }) {
   const [week, setWeek] = useState([])
   const [top, setTop] = useState([])
   const [bills, setBills] = useState([])
+  const [target, setTarget] = useState(null)
+  const [pin, setPin] = useState('')
+  const [busy, setBusy] = useState(false)
   const today = bkk()
 
   const load = useCallback(async () => {
@@ -24,6 +36,24 @@ export default function Summary({ say }) {
   useEffect(() => { load() }, [load])
 
   const row = week.find((r) => r.day === today) || { bills: 0, total: 0, qr_total: 0 }
+  const pinOk = /^\d{4,6}$/.test(pin)
+
+  const closeVoid = () => { setTarget(null); setPin('') }
+
+  const doVoid = async () => {
+    setBusy(true)
+    try {
+      await voidSale(target.id, pin)
+      closeVoid()
+      say('ยกเลิกบิลแล้ว')
+      load()
+    } catch (e) {
+      if (e.message === 'already_voided') { closeVoid(); load() }
+      if (e.message === 'bad_pin') setPin('')
+      say(VOID_ERR[e.message] || 'ยกเลิกบิลไม่สำเร็จ')
+    }
+    setBusy(false)
+  }
 
   return (
     <div className="h-full overflow-y-auto">
@@ -40,10 +70,22 @@ export default function Summary({ say }) {
             <div className="text-xl opacity-90">💰 ขายได้วันนี้</div>
             <div className="text-6xl font-bold mt-1">{baht(row.total)}</div>
           </div>
-          <div className="bg-white rounded-3xl p-5 shadow-sm"><div className="text-lg text-stone-500">🧾 จำนวนบิล</div><div className="text-4xl font-bold">{row.bills} บิล</div></div>
-          <div className="bg-white rounded-3xl p-5 shadow-sm"><div className="text-lg text-stone-500">📈 เฉลี่ย/บิล</div><div className="text-4xl font-bold">{baht(row.bills ? Math.round(row.total / row.bills) : 0)}</div></div>
-          <div className="bg-white rounded-3xl p-5 shadow-sm"><div className="text-lg text-stone-500">💵 เงินสด</div><div className="text-3xl font-bold">{baht(row.total - row.qr_total)}</div></div>
-          <div className="bg-white rounded-3xl p-5 shadow-sm"><div className="text-lg text-stone-500">📱 QR</div><div className="text-3xl font-bold">{baht(row.qr_total)}</div></div>
+          <div className="bg-white rounded-3xl p-5 shadow-sm">
+            <div className="text-lg text-stone-500">📋 จำนวนบิล</div>
+            <div className="text-4xl font-bold">{row.bills} บิล</div>
+          </div>
+          <div className="bg-white rounded-3xl p-5 shadow-sm">
+            <div className="text-lg text-stone-500">📈 เฉลี่ย/บิล</div>
+            <div className="text-4xl font-bold">{baht(row.bills ? Math.round(row.total / row.bills) : 0)}</div>
+          </div>
+          <div className="bg-white rounded-3xl p-5 shadow-sm">
+            <div className="text-lg text-stone-500">💵 เงินสด</div>
+            <div className="text-3xl font-bold">{baht(row.total - row.qr_total)}</div>
+          </div>
+          <div className="bg-white rounded-3xl p-5 shadow-sm">
+            <div className="text-lg text-stone-500">📱 QR</div>
+            <div className="text-3xl font-bold">{baht(row.qr_total)}</div>
+          </div>
         </div>
 
         {top.length > 0 && (
@@ -71,22 +113,48 @@ export default function Summary({ say }) {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-2xl font-bold px-1">🧾 บิลวันนี้</h2>
+          <h2 className="text-2xl font-bold px-1">📋 บิลวันนี้</h2>
           {bills.length === 0 && <Empty icon="😴" text="วันนี้ยังไม่มีการขาย" />}
           {bills.map((b) => (
             <div key={b.id} className={'bg-white rounded-2xl p-4 shadow-sm ' + (b.voided_at ? 'opacity-60' : '')}>
               <div className="flex items-center justify-between">
                 <span className="text-lg text-stone-500">
-                  🕒 {new Date(b.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น. {b.pay === 1 ? '· QR' : ''}
+                  🕒 {new Date(b.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.{b.pay === 1 ? ' · QR' : ''}
                 </span>
                 <span className={'text-2xl font-bold ' + (b.voided_at ? 'line-through text-stone-400' : 'text-emerald-700')}>{baht(b.total)}</span>
               </div>
-              <div className="text-stone-600 mt-1">{b.items.map((i) => i.n + ' ×' + i.q).join('  ·  ')}</div>
-              {b.voided_at && <div className="flex justify-end mt-2 text-rose-500">ยกเลิกแล้ว</div>}
+              <div className="text-stone-600 mt-1">{b.items.map((i) => i.n + ' ×' + i.q).join(' · ')}</div>
+              {b.voided_at ? (
+                <div className="flex justify-end mt-2 text-rose-500">ยกเลิกแล้ว</div>
+              ) : (
+                <div className="flex justify-end mt-2">
+                  <button onClick={() => { setTarget(b); setPin('') }} className="h-10 px-4 rounded-xl bg-rose-50 text-rose-600 font-bold">ยกเลิกบิล</button>
+                </div>
+              )}
             </div>
           ))}
         </section>
       </div>
+
+      {target && (
+        <Modal>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">ยกเลิกบิล</h2>
+              <button onClick={closeVoid} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+            </div>
+            <div className="bg-rose-50 rounded-2xl p-4 text-center">
+              <div className="text-lg text-stone-600">ยอดบิลที่จะยกเลิก</div>
+              <div className="text-4xl font-bold text-rose-600">{baht(target.total)}</div>
+            </div>
+            <p className="text-stone-600">ใส่ PIN เจ้าของร้าน (4-6 หลัก) เพื่อยืนยัน</p>
+            <input type="password" inputMode="numeric" maxLength={6} placeholder="PIN" value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
+            <button onClick={doVoid} disabled={!pinOk || busy}
+              className="w-full h-16 rounded-2xl bg-rose-600 text-white text-2xl font-bold disabled:bg-stone-300">ยืนยันยกเลิกบิล</button>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }
