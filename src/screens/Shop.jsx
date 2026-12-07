@@ -1,34 +1,35 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { getProducts, logout } from '../lib/api'
 import { sumQty } from '../lib/money'
 import Sell from './Sell'
 import Products from './Products'
 import Summary from './Summary'
 import { queue, isNet } from '../lib/queue'
 
-const COLS = 'id,name,price,category,icon'
+const KEY = 'pp_products'
 
 export default function Shop({ store, reload }) {
-  const key = 'pp_products_' + store.id
   const [tab, setTab] = useState('sell')
   const [cart, setCart] = useState([])
   const [toast, setToast] = useState('')
   const [pending, setPending] = useState(0)
   const [products, setProducts] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(key)) || [] } catch { return [] }
+    try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] }
   })
   const expired = new Date(store.expires_at) < new Date()
   const say = (m) => { setToast(m); setTimeout(() => setToast(''), 2500) }
 
+  // โหลดสินค้าจากเซิร์ฟเวอร์ (ถ้าเน็ตหลุดจะใช้ของที่เก็บไว้ในเครื่อง)
   useEffect(() => {
-    supabase.from('products').select(COLS).eq('store_id', store.id).order('id')
-      .then(({ data }) => data && setProducts(data))
-  }, [store.id])
+    getProducts().then((list) => setProducts(list)).catch(() => {})
+  }, [])
+
   const countPending = useCallback(async () => {
     try { setPending((await queue.all()).length) } catch {}
   }, [])
 
-  // ส่งบิลที่ค้างในเครื่องขึ้น Supabase (บิลซ้ำ = 23505 ถือว่าส่งสำเร็จแล้ว)
+  // ส่งบิลที่ค้างในเครื่องขึ้นเซิร์ฟเวอร์ (บิลซ้ำ = 23505 ถือว่าส่งสำเร็จแล้ว)
   const flush = useCallback(async () => {
     try {
       for (const row of await queue.all()) {
@@ -47,7 +48,13 @@ export default function Shop({ store, reload }) {
     return () => { window.removeEventListener('online', flush); clearInterval(t) }
   }, [flush])
 
-  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(products)) } catch {} }, [key, products])
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(products)) } catch {} }, [products])
+
+  const signOut = async () => {
+    try { await logout() } catch {}
+    try { localStorage.removeItem(KEY) } catch {}
+    window.location.reload()
+  }
 
   const tabs = [['sell', '🛍️', 'ขายของ'], ['products', '📦', 'สินค้า'], ['summary', '📊', 'ยอดวันนี้']]
   return (
@@ -55,7 +62,7 @@ export default function Shop({ store, reload }) {
       <header className="bg-emerald-600 text-white px-4 py-3 flex justify-between items-center shadow">
         <h1 className="text-2xl font-bold truncate">🛒 {store.name}</h1>
         {pending > 0 && <span className="bg-amber-300 text-stone-800 text-sm font-bold rounded-full px-3 py-1 shrink-0">⏳ รอส่ง {pending}</span>}
-        <button onClick={() => supabase.auth.signOut()} className="text-emerald-50 underline">ออก</button>
+        <button onClick={signOut} className="text-emerald-50 underline">ออก</button>
       </header>
       {expired && <div className="bg-rose-600 text-white text-center py-2">แพ็กเกจหมดอายุ ดูข้อมูลได้อย่างเดียว</div>}
       <main className="flex-1 overflow-hidden">
