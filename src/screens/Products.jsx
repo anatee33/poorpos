@@ -3,7 +3,7 @@ import { addProduct, deleteProduct } from '../lib/api'
 import { baht, toSatang } from '../lib/money'
 import { Empty, inputCls } from './ui'
 
-const ICONS = ['💧','🥤','☕','🍼','🥛','🍺','🍜','🍚','🥚','🍞','🍪','🍫','🍬','🍦','🧼','🛁','🧻','🧴','🔋','📦']
+const ICONS = ['💧','🥤','☕','🍼','🥛','🍺','🍜','🍚','🥚','🍞','🍪','🍫','🍬','🍦','🚿','🛁','🚽','💊','🔋','📦']
 
 export default function Products({ store, products, setProducts, expired, say }) {
   const [name, setName] = useState('')
