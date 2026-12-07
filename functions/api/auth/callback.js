@@ -1,6 +1,6 @@
 import { getCookie, setCookie, signSession, unb64u } from '../../_lib/util.js'
 
-const HOME = '/d2-test.html' // เฟส D4 จะเปลี่ยนเป็น '/'
+const HOME = '/'
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url)
