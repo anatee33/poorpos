@@ -1,53 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { getSummary } from '../lib/api'
 import { baht } from '../lib/money'
-import { Modal, Empty, inputCls } from './ui'
+import { Empty } from './ui'
 
 const bkk = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
-const ERR = {
-  bad_pin: 'PIN ไม่ถูกต้อง',
-  locked: 'ใส่ PIN ผิดหลายครั้ง ล็อกไว้ 5 นาที',
-  not_found: 'ไม่พบบิล หรือถูกยกเลิกไปแล้ว',
-  forbidden: 'ทำรายการไม่ได้ (แพ็กเกจหมดอายุ?)',
-  no_staff: 'ไม่พบบัญชีเจ้าของ',
-}
 
-export default function Summary({ store, expired, say }) {
+export default function Summary({ say }) {
   const [week, setWeek] = useState([])
   const [top, setTop] = useState([])
   const [bills, setBills] = useState([])
-  const [target, setTarget] = useState(null)
-  const [pin, setPin] = useState('')
-  const [err, setErr] = useState('')
-  const [busy, setBusy] = useState(false)
   const today = bkk()
 
   const load = useCallback(async () => {
-    const t = bkk()
-    const from = bkk(new Date(Date.now() - 6 * 864e5))
-    const [rep, tp, list] = await Promise.all([
-      supabase.rpc('report_range', { p_store: store.id, p_from: from, p_to: t }),
-      supabase.rpc('top_items', { p_store: store.id, p_from: t, p_to: t, p_limit: 5 }),
-      supabase.from('sales').select('id,created_at,items,total,pay,voided_at')
-        .eq('store_id', store.id).gte('created_at', t + 'T00:00:00+07:00')
-        .order('created_at', { ascending: false }).limit(200),
-    ])
-    if (rep.error || list.error) return say('โหลดยอดไม่สำเร็จ')
-    setWeek(rep.data || []); setTop(tp.data || []); setBills(list.data || [])
-  }, [store.id])
+    try {
+      const d = await getSummary()
+      setWeek(d.week || [])
+      setTop(d.top || [])
+      setBills(d.bills || [])
+    } catch {
+      say('โหลดยอดไม่สำเร็จ')
+    }
+  }, [])
   useEffect(() => { load() }, [load])
 
   const row = week.find((r) => r.day === today) || { bills: 0, total: 0, qr_total: 0 }
-  const closeVoid = () => { setTarget(null); setPin(''); setErr('') }
-
-  const doVoid = async () => {
-    setBusy(true); setErr('')
-    const { data, error } = await supabase.rpc('void_sale', { p_store: store.id, p_sale: target.id, p_owner_pin: pin })
-    setBusy(false)
-    if (error) return setErr(error.message)
-    if (data !== 'ok') return setErr(ERR[data] || data)
-    closeVoid(); say('ยกเลิกบิลแล้ว'); load()
-  }
 
   return (
     <div className="h-full overflow-y-auto">
@@ -106,31 +82,11 @@ export default function Summary({ store, expired, say }) {
                 <span className={'text-2xl font-bold ' + (b.voided_at ? 'line-through text-stone-400' : 'text-emerald-700')}>{baht(b.total)}</span>
               </div>
               <div className="text-stone-600 mt-1">{b.items.map((i) => i.n + ' ×' + i.q).join('  ·  ')}</div>
-              <div className="flex justify-end mt-2">
-                {b.voided_at
-                  ? <span className="h-10 px-4 flex items-center text-rose-500">ยกเลิกแล้ว</span>
-                  : <button onClick={() => setTarget(b)} disabled={expired} className="h-10 px-4 rounded-xl bg-stone-100 text-stone-500 disabled:opacity-40">ยกเลิกบิล</button>}
-              </div>
+              {b.voided_at && <div className="flex justify-end mt-2 text-rose-500">ยกเลิกแล้ว</div>}
             </div>
           ))}
         </section>
       </div>
-
-      {target && (
-        <Modal>
-          <div className="space-y-4">
-            <h2 className="text-2xl font-bold">ยกเลิกบิล {baht(target.total)}</h2>
-            <p className="text-stone-600">ใส่ PIN เจ้าของร้านเพื่อยืนยัน ยอดขายจะถูกหักออก</p>
-            <input type="password" inputMode="numeric" maxLength={6} autoFocus placeholder="PIN เจ้าของ" value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl tracking-widest'} />
-            {err && <p className="text-rose-600">{err}</p>}
-            <div className="flex gap-3">
-              <button onClick={closeVoid} className="flex-1 h-16 rounded-2xl bg-stone-100 text-xl">ไม่ยกเลิก</button>
-              <button onClick={doVoid} disabled={busy || pin.length < 4} className="flex-1 h-16 rounded-2xl bg-rose-600 text-white text-xl font-bold disabled:bg-stone-300">ยืนยัน</button>
-            </div>
-          </div>
-        </Modal>
-      )}
     </div>
   )
 }

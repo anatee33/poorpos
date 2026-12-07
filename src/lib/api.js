@@ -27,3 +27,4 @@ export const deleteProduct = (id) =>
   req('/api/products?id=' + encodeURIComponent(id), { method: 'DELETE' })
 
 export const postSale = (sale) => req('/api/sales', { method: 'POST', body: JSON.stringify(sale) })
+export const getSummary = () => req('/api/summary')
