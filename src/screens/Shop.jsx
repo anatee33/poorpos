@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
-import { getProducts, logout } from '../lib/api'
+import { getProducts, logout, postSale } from '../lib/api'
 import { sumQty } from '../lib/money'
 import Sell from './Sell'
 import Products from './Products'
@@ -29,12 +28,16 @@ export default function Shop({ store, reload }) {
     try { setPending((await queue.all()).length) } catch {}
   }, [])
 
-  // ส่งบิลที่ค้างในเครื่องขึ้นเซิร์ฟเวอร์ (บิลซ้ำ = 23505 ถือว่าส่งสำเร็จแล้ว)
+  // ส่งบิลที่ค้างในเครื่องขึ้นเซิร์ฟเวอร์ (ส่งซ้ำได้ เซิร์ฟเวอร์ไม่บันทึกซ้ำ)
   const flush = useCallback(async () => {
     try {
       for (const row of await queue.all()) {
-        const { error } = await supabase.from('sales').insert(row)
-        if (error && error.code !== '23505') { if (isNet(error)) break; continue }
+        try {
+          await postSale(row)
+        } catch (e) {
+          if (isNet(e)) break
+          continue
+        }
         await queue.remove(row.id)
       }
     } catch {}

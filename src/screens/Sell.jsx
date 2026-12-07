@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
-import { baht, toSatang, sumTotal, sumQty } from '../lib/money'
+import { postSale } from '../lib/api'
+import { baht, sumTotal, sumQty } from '../lib/money'
 import { Empty } from './ui'
 import PayModal from './PayModal'
 import { queue, isNet } from '../lib/queue'
@@ -25,12 +25,16 @@ export default function Sell({ store, products, cart, setCart, expired, say, rel
 
   const save = async (received, pay = 0) => {
     const sale = {
-      id: crypto.randomUUID(), store_id: store.id, created_at: new Date().toISOString(), total, received, pay,
+      id: crypto.randomUUID(), created_at: Date.now(), total, received: Math.round(received), pay,
       items: cart.map(({ i, n, p, q }) => ({ i, n, p, q })),
     }
-    const { error } = await supabase.from('sales').insert(sale)
-    if (error) {
-      if (!isNet(error)) { say('บันทึกไม่สำเร็จ: ' + error.message); return false }
+    try {
+      await postSale(sale)
+    } catch (e) {
+      if (!isNet(e)) {
+        say('บันทึกไม่สำเร็จ: ' + (e.message === 'expired' ? 'แพ็กเกจหมดอายุ' : e.message))
+        return false
+      }
       try { await queue.add(sale) } catch { say('บันทึกไม่สำเร็จ (เก็บในเครื่องไม่ได้)'); return false }
       onQueued()
       say('📴 ออฟไลน์ เก็บบิลในเครื่องแล้ว จะส่งขึ้นเองเมื่อมีเน็ต')
