@@ -30,5 +30,5 @@ export const deleteProduct = (id) =>
 
 export const postSale = (sale) => req('/api/sales', { method: 'POST', body: JSON.stringify(sale) })
 export const getSummary = () => req('/api/summary')
-export const voidSale = (id, pin) =>
-  req('/api/void-sale', { method: 'POST', body: JSON.stringify({ id, pin }) })
+export const voidSale = (id, created_at, pin) =>
+  req('/api/void-sale', { method: 'POST', body: JSON.stringify({ id, created_at, pin }) })

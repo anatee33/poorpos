@@ -32,7 +32,7 @@ export default function Sell({ store, products, cart, setCart, expired, say, rel
       await postSale(sale)
     } catch (e) {
       if (!isNet(e)) {
-        say('บันทึกไม่สำเร็จ: ' + (e.message === 'expired' ? 'แพ็กเกจหมดอายุ' : e.message))
+        say(e.message === 'daily_limit' ? 'ครบ 320 บิลของวันนี้แล้ว ขายต่อได้ตั้งแต่พรุ่งนี้' : 'บันทึกไม่สำเร็จ: ' + (e.message === 'expired' ? 'แพ็กเกจหมดอายุ' : e.message))
         return false
       }
       try { await queue.add(sale) } catch { say('บันทึกไม่สำเร็จ (เก็บในเครื่องไม่ได้)'); return false }

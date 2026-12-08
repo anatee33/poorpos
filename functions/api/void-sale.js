@@ -12,7 +12,9 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json() } catch { return json({ error: 'bad_json' }, 400) }
   const id = String(b.id || '')
   const pin = String(b.pin || '')
+  const at = b.created_at
   if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'bad_id' }, 400)
+  if (!Number.isInteger(at) || at <= 0) return json({ error: 'bad_created_at' }, 400)
   if (!/^\d{4,6}$/.test(pin)) return json({ error: 'bad_pin' }, 400)
 
   try {
@@ -45,12 +47,12 @@ export async function onRequestPost({ request, env }) {
     }
 
     const r = await env.DB.prepare(
-      'UPDATE sales SET voided_at = ?1, voided_by = ?2 WHERE id = ?3 AND store_id = ?4 AND voided_at IS NULL'
-    ).bind(now, owner.id, id, store.id).run()
+      'UPDATE sales2 SET voided_at = ?1 WHERE store_id = ?2 AND created_at = ?3 AND id = ?4 AND voided_at IS NULL'
+    ).bind(now, store.id, at, id).run()
 
     if (!r.meta || !r.meta.changes) {
-      const s = await env.DB.prepare('SELECT voided_at FROM sales WHERE id = ?1 AND store_id = ?2')
-        .bind(id, store.id).first()
+      const s = await env.DB.prepare('SELECT voided_at FROM sales2 WHERE store_id = ?1 AND created_at = ?2 AND id = ?3')
+        .bind(store.id, at, id).first()
       if (!s) return json({ error: 'not_found' }, 404)
       return json({ error: 'already_voided' }, 409)
     }

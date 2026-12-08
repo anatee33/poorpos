@@ -30,17 +30,23 @@ export default function Shop({ store, reload }) {
 
   // ส่งบิลที่ค้างในเครื่องขึ้นเซิร์ฟเวอร์ (ส่งซ้ำได้ เซิร์ฟเวอร์ไม่บันทึกซ้ำ)
   const flush = useCallback(async () => {
+    let dropped = 0
     try {
       for (const row of await queue.all()) {
         try {
           await postSale(row)
         } catch (e) {
           if (isNet(e)) break
+          if (e.message === 'daily_limit') {
+            await queue.remove(row.id)
+            dropped++
+          }
           continue
         }
         await queue.remove(row.id)
       }
     } catch {}
+    if (dropped > 0) say('มี ' + dropped + ' บิลเกินเพดานของวันนั้น จึงไม่ถูกบันทึก')
     countPending()
   }, [countPending])
 

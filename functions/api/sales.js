@@ -1,5 +1,9 @@
 import { json, readSession } from '../_lib/util.js'
 
+const DAILY_LIMIT = 320
+const TZ = 7 * 3600e3
+const DAY = 864e5
+
 // บันทึกบิลขาย (ส่งซ้ำได้ ไม่ซ้ำในฐานข้อมูล เพราะใช้ id จากเครื่องลูกข่าย)
 export async function onRequestPost({ request, env }) {
   const uid = await readSession(request, env)
@@ -40,12 +44,23 @@ export async function onRequestPost({ request, env }) {
   let at = b.created_at
   if (!Number.isInteger(at) || at < now - 90 * 864e5 || at > now + 10 * 60 * 1000) at = now
 
+  // ช่วงเวลาของวันไทยที่บิลนี้อยู่ (ใช้นับเพดานต่อวัน)
+  const dayStart = Math.floor((at + TZ) / DAY) * DAY - TZ
+  const dayEnd = dayStart + DAY
+
   try {
     const r = await env.DB.prepare(
-      'INSERT OR IGNORE INTO sales (id, store_id, created_at, items, total, received, pay) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)'
-    ).bind(id, store.id, at, itemsJson, total, received, pay).run()
-    const added = r.meta.changes > 0
-    return json({ ok: true, duplicate: !added }, added ? 201 : 200)
+      'INSERT OR IGNORE INTO sales2 (store_id, created_at, id, items, total, received, pay) ' +
+      'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 ' +
+      'WHERE (SELECT COUNT(*) FROM sales2 WHERE store_id = ?1 AND created_at >= ?8 AND created_at < ?9) < ?10'
+    ).bind(store.id, at, id, itemsJson, total, received, pay, dayStart, dayEnd, DAILY_LIMIT).run()
+    if (r.meta.changes > 0) return json({ ok: true, duplicate: false }, 201)
+
+    const dup = await env.DB.prepare(
+      'SELECT 1 AS x FROM sales2 WHERE store_id = ?1 AND created_at = ?2 AND id = ?3'
+    ).bind(store.id, at, id).first()
+    if (dup) return json({ ok: true, duplicate: true }, 200)
+    return json({ error: 'daily_limit' }, 429)
   } catch (e) {
     console.error(e)
     return json({ error: 'db_error' }, 500)

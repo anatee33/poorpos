@@ -5,6 +5,9 @@ import { Empty, Modal, inputCls } from './ui'
 
 const bkk = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
 
+const DAILY_LIMIT = 320
+const WARN_AT = 256
+
 const VOID_ERR = {
   bad_pin: 'PIN ไม่ถูกต้อง',
   locked: 'ใส่ PIN ผิดหลายครั้ง ล็อกไว้ 5 นาที',
@@ -37,13 +40,14 @@ export default function Summary({ say }) {
 
   const row = week.find((r) => r.day === today) || { bills: 0, total: 0, qr_total: 0 }
   const pinOk = /^\d{4,6}$/.test(pin)
+  const n = bills.length
 
   const closeVoid = () => { setTarget(null); setPin('') }
 
   const doVoid = async () => {
     setBusy(true)
     try {
-      await voidSale(target.id, pin)
+      await voidSale(target.id, target.created_at, pin)
       closeVoid()
       say('ยกเลิกบิลแล้ว')
       load()
@@ -64,6 +68,12 @@ export default function Summary({ say }) {
           </span>
           <button onClick={load} className="h-10 px-4 rounded-xl bg-white shadow-sm">🔄 รีเฟรช</button>
         </div>
+
+        {n >= WARN_AT && (
+          <div className={'rounded-2xl p-4 text-lg ' + (n >= DAILY_LIMIT ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700')}>
+            {n >= DAILY_LIMIT ? 'ครบ ' + DAILY_LIMIT + ' บิลของวันนี้แล้ว ขายต่อได้ตั้งแต่พรุ่งนี้' : 'ใกล้ครบเพดานแล้ว วันนี้ขายได้สูงสุด ' + DAILY_LIMIT + ' บิล (ตอนนี้ ' + n + ' บิล)'}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <div className="col-span-2 bg-emerald-600 text-white rounded-3xl p-6">
@@ -113,7 +123,10 @@ export default function Summary({ say }) {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-2xl font-bold px-1">📋 บิลวันนี้</h2>
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-2xl font-bold">📋 บิลวันนี้</h2>
+            <span className="text-lg text-stone-500">{n}/{DAILY_LIMIT} บิล</span>
+          </div>
           {bills.length === 0 && <Empty icon="😴" text="วันนี้ยังไม่มีการขาย" />}
           {bills.map((b) => (
             <div key={b.id} className={'bg-white rounded-2xl p-4 shadow-sm ' + (b.voided_at ? 'opacity-60' : '')}>
