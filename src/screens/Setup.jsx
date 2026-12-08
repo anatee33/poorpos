@@ -7,6 +7,8 @@ const MSG = {
   bad_pin: 'PIN ต้องเป็นตัวเลข 4-6 หลัก',
   already_has_store: 'บัญชีนี้มีร้านแล้ว',
   unauthorized: 'หมดเวลาเข้าสู่ระบบ กรุณาล็อกอินใหม่',
+  signup_closed: 'ขณะนี้ปิดรับร้านใหม่ชั่วคราว กรุณาลองใหม่ภายหลัง',
+  signup_full: 'ขณะนี้รับร้านใหม่เต็มชั่วคราว กรุณาลองใหม่พรุ่งนี้',
 }
 
 export default function Setup({ onDone }) {

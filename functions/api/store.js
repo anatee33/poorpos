@@ -1,9 +1,20 @@
 import { hashPin, json, readSession } from '../_lib/util.js'
 
+const DAY = 864e5
+const TZ = 7 * 3600e3
+
+// อ่านตัวเลขจากตัวแปรสภาพแวดล้อม ถ้าไม่ได้ตั้งหรือไม่ใช่ตัวเลขให้ใช้ค่าเริ่มต้น
+const num = (v, d) => {
+  const n = Number(v)
+  return v !== undefined && v !== '' && Number.isFinite(n) && n >= 0 ? n : d
+}
+
 // สร้างร้าน (1 บัญชี = 1 ร้าน) + ตั้ง PIN เจ้าของ ทดลองใช้ฟรี 30 วัน
 export async function onRequestPost({ request, env }) {
   const uid = await readSession(request, env)
   if (!uid) return json({ error: 'unauthorized' }, 401)
+  const open = String(env.SIGNUP_OPEN ?? 'true').toLowerCase()
+  if (open === 'false' || open === '0') return json({ error: 'signup_closed' }, 403)
   let b
   try { b = await request.json() } catch { return json({ error: 'bad_json' }, 400) }
   const name = String(b.name || '').trim()
@@ -12,14 +23,21 @@ export async function onRequestPost({ request, env }) {
   if (!/^\d{4,6}$/.test(pin)) return json({ error: 'bad_pin' }, 400)
 
   const now = Date.now()
+  const dayStart = Math.floor((now + TZ) / DAY) * DAY - TZ
+  const dailyMax = num(env.SIGNUP_DAILY_MAX, 200)
+  const storesMax = num(env.STORES_MAX, 1000)
   const pinHash = await hashPin(pin)
   try {
-    await env.DB.batch([
-      env.DB.prepare('INSERT INTO stores (owner_id, name, expires_at, created_at) VALUES (?1, ?2, ?3, ?4)')
-        .bind(uid, name, now + 30 * 864e5, now),
+    const res = await env.DB.batch([
+      env.DB.prepare(
+        'INSERT INTO stores (owner_id, name, expires_at, created_at) ' +
+        'SELECT ?1, ?2, ?3, ?4 ' +
+        'WHERE (SELECT COUNT(*) FROM stores WHERE created_at >= ?5) < ?6 AND (SELECT COUNT(*) FROM stores) < ?7'
+      ).bind(uid, name, now + 30 * DAY, now, dayStart, dailyMax, storesMax),
       env.DB.prepare("INSERT INTO staff (store_id, name, role, pin_hash) SELECT id, 'เจ้าของ', 1, ?2 FROM stores WHERE owner_id = ?1")
         .bind(uid, pinHash),
     ])
+    if (!res[0].meta || !res[0].meta.changes) return json({ error: 'signup_full' }, 429)
   } catch (e) {
     if (/UNIQUE/i.test(String(e))) return json({ error: 'already_has_store' }, 409)
     console.error(e)
