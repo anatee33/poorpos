@@ -21,14 +21,17 @@ export const setCookie = (name, value, maxAge) =>
 const hmacKey = (secret, usage) =>
   crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, usage)
 
-export async function signSession(secret, uid, days = 30) {
-  const body = b64u(enc.encode(JSON.stringify({ u: uid, e: Date.now() + days * 864e5 })))
+// reauth = true: ล็อกอินรอบนี้ผ่านการบังคับถามรหัสผ่าน Google ประทับเวลาไว้ในฟิลด์ r
+export async function signSession(secret, uid, days = 30, reauth = false) {
+  const payload = { u: uid, e: Date.now() + days * 864e5 }
+  if (reauth) payload.r = Date.now()
+  const body = b64u(enc.encode(JSON.stringify(payload)))
   const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret, ['sign']), enc.encode(body))
   return body + '.' + b64u(sig)
 }
 
-// คืน user id ถ้า session ถูกต้องและยังไม่หมดอายุ ไม่งั้น null
-export async function readSession(request, env) {
+// คืนข้อมูลใน session ถ้าลายเซ็นถูกต้องและยังไม่หมดอายุ ไม่งั้น null
+async function parseSession(request, env) {
   const v = getCookie(request, 'pp_session')
   if (!v || !env.SESSION_SECRET) return null
   const [body, sig] = v.split('.')
@@ -37,8 +40,21 @@ export async function readSession(request, env) {
     const ok = await crypto.subtle.verify('HMAC', await hmacKey(env.SESSION_SECRET, ['verify']), unb64u(sig), enc.encode(body))
     if (!ok) return null
     const p = JSON.parse(new TextDecoder().decode(unb64u(body)))
-    return p.e > Date.now() ? p.u : null
+    return p.e > Date.now() ? p : null
   } catch { return null }
+}
+
+// คืน user id ถ้า session ถูกต้องและยังไม่หมดอายุ ไม่งั้น null
+export async function readSession(request, env) {
+  const p = await parseSession(request, env)
+  return p ? p.u : null
+}
+
+// คืน user id เฉพาะ session ที่เพิ่งล็อกอินแบบบังคับถามรหัสผ่านภายใน maxMs (ค่าเริ่มต้น 10 นาที)
+export async function readFreshSession(request, env, maxMs = 10 * 60 * 1000) {
+  const p = await parseSession(request, env)
+  if (!p || !Number.isFinite(p.r) || p.r < Date.now() - maxMs || p.r > Date.now() + 60000) return null
+  return p.u
 }
 
 const ITER = 100000 // เพดานของ PBKDF2 บน Workers

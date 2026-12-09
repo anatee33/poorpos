@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getSummary, voidSale, deleteStore } from '../lib/api'
+import { getSummary, voidSale, deleteStore, setPin as sendPin } from '../lib/api'
 import { baht } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
 
@@ -26,6 +26,15 @@ const DEL_ERR = {
   unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
 }
 
+const PIN_ERR = {
+  bad_old_pin: 'PIN เดิมไม่ถูกต้อง',
+  bad_pin_format: 'PIN ต้องเป็นตัวเลข 4-6 หลัก',
+  locked: 'ใส่ PIN ผิดหลายครั้ง ล็อกไว้ 5 นาที',
+  no_store: 'ไม่พบร้านนี้แล้ว',
+  no_staff: 'ไม่พบ PIN เจ้าของร้าน',
+  unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
+}
+
 export default function Summary({ say }) {
   const [week, setWeek] = useState([])
   const [top, setTop] = useState([])
@@ -37,6 +46,10 @@ export default function Summary({ say }) {
   const [delName, setDelName] = useState('')
   const [delPin, setDelPin] = useState('')
   const [delBusy, setDelBusy] = useState(false)
+  const [pinOpen, setPinOpen] = useState(false)
+  const [oldPin, setOldPin] = useState('')
+  const [newPin, setNewPin] = useState('')
+  const [pinBusy, setPinBusy] = useState(false)
   const today = bkk()
 
   const load = useCallback(async () => {
@@ -54,10 +67,12 @@ export default function Summary({ say }) {
   const row = week.find((r) => r.day === today) || { bills: 0, total: 0, qr_total: 0 }
   const pinOk = /^\d{4,6}$/.test(pin)
   const delPinOk = /^\d{4,6}$/.test(delPin)
+  const changeOk = /^\d{4,6}$/.test(oldPin) && /^\d{4,6}$/.test(newPin)
   const n = bills.length
 
   const closeVoid = () => { setTarget(null); setPin('') }
   const closeDel = () => { setDelOpen(false); setDelName(''); setDelPin('') }
+  const closePin = () => { setPinOpen(false); setOldPin(''); setNewPin('') }
 
   const doVoid = async () => {
     setBusy(true)
@@ -86,6 +101,19 @@ export default function Summary({ say }) {
       say(DEL_ERR[e.message] || 'ลบร้านไม่สำเร็จ')
     }
     setDelBusy(false)
+  }
+
+  const doChangePin = async () => {
+    setPinBusy(true)
+    try {
+      await sendPin({ mode: 'change', old_pin: oldPin, pin: newPin })
+      closePin()
+      say('เปลี่ยน PIN แล้ว')
+    } catch (e) {
+      if (e.message === 'bad_old_pin') setOldPin('')
+      say(PIN_ERR[e.message] || 'เปลี่ยน PIN ไม่สำเร็จ')
+    }
+    setPinBusy(false)
   }
 
   return (
@@ -184,6 +212,14 @@ export default function Summary({ say }) {
         </section>
 
         <section className="bg-white rounded-3xl p-5 shadow-sm">
+          <h2 className="text-2xl font-bold mb-2">🔑 PIN เจ้าของร้าน</h2>
+          <p className="text-stone-600 mb-3">PIN ใช้ยืนยันการยกเลิกบิลและลบร้าน</p>
+          <button onClick={() => setPinOpen(true)} className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold">เปลี่ยน PIN</button>
+          <p className="text-stone-600 mt-4 mb-2">ลืม PIN? ต้องยืนยันตัวตนด้วยบัญชี Google ของเจ้าของร้านอีกครั้ง (Google จะถามรหัสผ่าน)</p>
+          <a href="/api/auth/google?reauth=1" className="flex items-center justify-center w-full h-14 rounded-2xl bg-stone-100 text-stone-700 text-xl font-bold">ลืม PIN</a>
+        </section>
+
+        <section className="bg-white rounded-3xl p-5 shadow-sm">
           <h2 className="text-2xl font-bold mb-2">⚠️ ลบร้านถาวร</h2>
           <p className="text-stone-600 mb-3">ลบร้านนี้พร้อมข้อมูลทั้งหมด (บิล ยอดสรุป สินค้า PIN) ลบแล้วกู้คืนไม่ได้ แนะนำให้ดาวน์โหลดบิลเก็บไว้ก่อน</p>
           <button onClick={() => setDelOpen(true)} className="w-full h-14 rounded-2xl bg-rose-50 text-rose-600 text-xl font-bold">ลบร้านนี้</button>
@@ -206,6 +242,25 @@ export default function Summary({ say }) {
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
             <button onClick={doVoid} disabled={!pinOk || busy}
               className="w-full h-16 rounded-2xl bg-rose-600 text-white text-2xl font-bold disabled:bg-stone-300">ยืนยันยกเลิกบิล</button>
+          </div>
+        </Modal>
+      )}
+
+      {pinOpen && (
+        <Modal>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">เปลี่ยน PIN</h2>
+              <button onClick={closePin} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+            </div>
+            <p className="text-stone-600">PIN เดิม</p>
+            <input type="password" inputMode="numeric" maxLength={6} placeholder="PIN เดิม" value={oldPin}
+              onChange={(e) => setOldPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
+            <p className="text-stone-600">PIN ใหม่ (ตัวเลข 4-6 หลัก)</p>
+            <input type="password" inputMode="numeric" maxLength={6} placeholder="PIN ใหม่" value={newPin}
+              onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
+            <button onClick={doChangePin} disabled={!changeOk || pinBusy}
+              className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึก PIN ใหม่</button>
           </div>
         </Modal>
       )}
