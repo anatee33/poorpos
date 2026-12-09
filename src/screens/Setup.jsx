@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createStore } from '../lib/api'
 import { inputCls, bigBtn } from './ui'
+
+// Site key ของ Turnstile (ไม่ลับ ใส่ในหน้าเว็บได้)
+const SITE_KEY = '0x4AAAAAAGnD2EjPvQGH9a2D'
 
 const MSG = {
   bad_name: 'ชื่อร้านต้องมี 1-60 ตัวอักษร',
@@ -9,22 +12,64 @@ const MSG = {
   unauthorized: 'หมดเวลาเข้าสู่ระบบ กรุณาล็อกอินใหม่',
   signup_closed: 'ขณะนี้ปิดรับร้านใหม่ชั่วคราว กรุณาลองใหม่ภายหลัง',
   signup_full: 'ขณะนี้รับร้านใหม่เต็มชั่วคราว กรุณาลองใหม่พรุ่งนี้',
+  bad_captcha: 'ยืนยันตัวตนไม่ผ่าน กรุณาลองใหม่อีกครั้ง',
 }
 
 export default function Setup({ onDone }) {
   const [name, setName] = useState('')
   const [pin, setPin] = useState('')
+  const [ts, setTs] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
+  const boxRef = useRef(null)
+  const idRef = useRef(null)
+
+  // โหลดสคริปต์ Turnstile แล้ววาดกล่องยืนยันตัวตน
+  useEffect(() => {
+    let dead = false
+    const mount = () => {
+      if (dead || !window.turnstile || !boxRef.current || idRef.current != null) return
+      idRef.current = window.turnstile.render(boxRef.current, {
+        sitekey: SITE_KEY,
+        callback: (t) => setTs(t),
+        'expired-callback': () => setTs(''),
+        'error-callback': () => setTs(''),
+      })
+    }
+    if (window.turnstile) mount()
+    else {
+      let s = document.getElementById('cf-ts')
+      if (!s) {
+        s = document.createElement('script')
+        s.id = 'cf-ts'
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        s.async = true
+        document.head.appendChild(s)
+      }
+      s.addEventListener('load', mount)
+    }
+    return () => {
+      dead = true
+      if (idRef.current != null && window.turnstile) {
+        try { window.turnstile.remove(idRef.current) } catch {}
+      }
+      idRef.current = null
+    }
+  }, [])
 
   const submit = async () => {
     setBusy(true); setMsg('')
     try {
-      await createStore(name.trim(), pin)
+      await createStore(name.trim(), pin, ts)
       await onDone()
     } catch (e) {
       if (e.message === 'already_has_store') return onDone()
       setMsg(MSG[e.message] || 'สร้างร้านไม่สำเร็จ ลองใหม่อีกครั้ง')
+      // โทเคนใช้ได้ครั้งเดียว ต้องขอใหม่ทุกครั้งที่ส่งไม่สำเร็จ
+      setTs('')
+      if (idRef.current != null && window.turnstile) {
+        try { window.turnstile.reset(idRef.current) } catch {}
+      }
     } finally { setBusy(false) }
   }
 
@@ -36,7 +81,8 @@ export default function Setup({ onDone }) {
         <input className={inputCls} type="password" inputMode="numeric" maxLength={6}
           placeholder="PIN เจ้าของ 4-6 หลัก" value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
-        <button onClick={submit} disabled={busy || !name.trim() || pin.length < 4} className={bigBtn}>
+        <div ref={boxRef} className="flex justify-center" />
+        <button onClick={submit} disabled={busy || !name.trim() || pin.length < 4 || !ts} className={bigBtn}>
           {busy ? 'กำลังสร้าง…' : 'สร้างร้าน'}
         </button>
         {msg && <p className="text-rose-600">{msg}</p>}

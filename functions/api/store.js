@@ -9,6 +9,23 @@ const num = (v, d) => {
   return v !== undefined && v !== '' && Number.isFinite(n) && n >= 0 ? n : d
 }
 
+// ตรวจโทเคน Turnstile กับ Cloudflare (ใช้ได้ครั้งเดียว)
+async function verifyTurnstile(token, secret, ip) {
+  if (!secret || typeof token !== 'string' || token.length < 10 || token.length > 2048) return false
+  try {
+    const f = new FormData()
+    f.append('secret', secret)
+    f.append('response', token)
+    if (ip) f.append('remoteip', ip)
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f })
+    const d = await r.json()
+    return d.success === true
+  } catch (e) {
+    console.error(e)
+    return false
+  }
+}
+
 // สร้างร้าน (1 บัญชี = 1 ร้าน) + ตั้ง PIN เจ้าของ ทดลองใช้ฟรี 30 วัน
 export async function onRequestPost({ request, env }) {
   const uid = await readSession(request, env)
@@ -21,6 +38,8 @@ export async function onRequestPost({ request, env }) {
   const pin = String(b.pin || '')
   if (name.length < 1 || name.length > 60) return json({ error: 'bad_name' }, 400)
   if (!/^\d{4,6}$/.test(pin)) return json({ error: 'bad_pin' }, 400)
+  const okTs = await verifyTurnstile(b.ts, env.TURNSTILE_SECRET, request.headers.get('CF-Connecting-IP'))
+  if (!okTs) return json({ error: 'bad_captcha' }, 403)
 
   const now = Date.now()
   const dayStart = Math.floor((now + TZ) / DAY) * DAY - TZ
