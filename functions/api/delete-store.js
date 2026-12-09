@@ -1,6 +1,7 @@
 import { json, readSession, verifyPin } from '../_lib/util.js'
 
 // ลบร้านของตัวเองถาวร ต้องใส่ PIN เจ้าของ + พิมพ์ชื่อร้านยืนยัน ใส่ PIN ผิดครบ 5 ครั้งจะล็อก 5 นาที
+// ลบข้อมูลร้านทั้งหมด และลบแถวผู้ใช้ (อีเมล) ด้วย ตามนโยบายความเป็นส่วนตัว
 const MAX_FAILS = 5
 const LOCK_MS = 5 * 60 * 1000
 
@@ -46,6 +47,7 @@ export async function onRequestPost({ request, env }) {
       env.DB.prepare('DELETE FROM products WHERE store_id = ?1').bind(sid),
       env.DB.prepare('DELETE FROM staff WHERE store_id = ?1').bind(sid),
       env.DB.prepare('DELETE FROM stores WHERE id = ?1').bind(sid),
+      env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(uid),
     ])
     return json({ ok: true })
   } catch (e) {
