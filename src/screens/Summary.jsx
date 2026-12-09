@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getSummary, voidSale } from '../lib/api'
+import { getSummary, voidSale, deleteStore } from '../lib/api'
 import { baht } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
 
@@ -17,6 +17,15 @@ const VOID_ERR = {
   unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
 }
 
+const DEL_ERR = {
+  bad_pin: 'PIN ไม่ถูกต้อง',
+  bad_confirm: 'ชื่อร้านที่พิมพ์ไม่ตรงกับชื่อร้านจริง',
+  locked: 'ใส่ PIN ผิดหลายครั้ง ล็อกไว้ 5 นาที',
+  no_store: 'ไม่พบร้านนี้แล้ว',
+  no_staff: 'ไม่พบ PIN เจ้าของร้าน',
+  unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
+}
+
 export default function Summary({ say }) {
   const [week, setWeek] = useState([])
   const [top, setTop] = useState([])
@@ -24,6 +33,10 @@ export default function Summary({ say }) {
   const [target, setTarget] = useState(null)
   const [pin, setPin] = useState('')
   const [busy, setBusy] = useState(false)
+  const [delOpen, setDelOpen] = useState(false)
+  const [delName, setDelName] = useState('')
+  const [delPin, setDelPin] = useState('')
+  const [delBusy, setDelBusy] = useState(false)
   const today = bkk()
 
   const load = useCallback(async () => {
@@ -40,9 +53,11 @@ export default function Summary({ say }) {
 
   const row = week.find((r) => r.day === today) || { bills: 0, total: 0, qr_total: 0 }
   const pinOk = /^\d{4,6}$/.test(pin)
+  const delPinOk = /^\d{4,6}$/.test(delPin)
   const n = bills.length
 
   const closeVoid = () => { setTarget(null); setPin('') }
+  const closeDel = () => { setDelOpen(false); setDelName(''); setDelPin('') }
 
   const doVoid = async () => {
     setBusy(true)
@@ -57,6 +72,20 @@ export default function Summary({ say }) {
       say(VOID_ERR[e.message] || 'ยกเลิกบิลไม่สำเร็จ')
     }
     setBusy(false)
+  }
+
+  const doDelete = async () => {
+    setDelBusy(true)
+    try {
+      await deleteStore(delPin, delName.trim())
+      say('ลบร้านแล้ว')
+      setTimeout(() => window.location.reload(), 800)
+      return
+    } catch (e) {
+      if (e.message === 'bad_pin') setDelPin('')
+      say(DEL_ERR[e.message] || 'ลบร้านไม่สำเร็จ')
+    }
+    setDelBusy(false)
   }
 
   return (
@@ -153,6 +182,12 @@ export default function Summary({ say }) {
             </div>
           ))}
         </section>
+
+        <section className="bg-white rounded-3xl p-5 shadow-sm">
+          <h2 className="text-2xl font-bold mb-2">⚠️ ลบร้านถาวร</h2>
+          <p className="text-stone-600 mb-3">ลบร้านนี้พร้อมข้อมูลทั้งหมด (บิล ยอดสรุป สินค้า PIN) ลบแล้วกู้คืนไม่ได้ แนะนำให้ดาวน์โหลดบิลเก็บไว้ก่อน</p>
+          <button onClick={() => setDelOpen(true)} className="w-full h-14 rounded-2xl bg-rose-50 text-rose-600 text-xl font-bold">ลบร้านนี้</button>
+        </section>
       </div>
 
       {target && (
@@ -171,6 +206,25 @@ export default function Summary({ say }) {
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
             <button onClick={doVoid} disabled={!pinOk || busy}
               className="w-full h-16 rounded-2xl bg-rose-600 text-white text-2xl font-bold disabled:bg-stone-300">ยืนยันยกเลิกบิล</button>
+          </div>
+        </Modal>
+      )}
+
+      {delOpen && (
+        <Modal>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">ลบร้านถาวร</h2>
+              <button onClick={closeDel} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+            </div>
+            <div className="bg-rose-50 rounded-2xl p-4 text-rose-700">ข้อมูลร้านทั้งหมดจะหายถาวร กู้คืนไม่ได้</div>
+            <p className="text-stone-600">พิมพ์ชื่อร้านให้ตรงทุกตัวอักษร (ชื่อที่เห็นมุมซ้ายบน)</p>
+            <input placeholder="ชื่อร้าน" value={delName} onChange={(e) => setDelName(e.target.value)} className={inputCls} />
+            <p className="text-stone-600">ใส่ PIN เจ้าของร้าน (4-6 หลัก)</p>
+            <input type="password" inputMode="numeric" maxLength={6} placeholder="PIN" value={delPin}
+              onChange={(e) => setDelPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
+            <button onClick={doDelete} disabled={!delPinOk || !delName.trim() || delBusy}
+              className="w-full h-16 rounded-2xl bg-rose-600 text-white text-2xl font-bold disabled:bg-stone-300">ยืนยันลบร้านถาวร</button>
           </div>
         </Modal>
       )}
