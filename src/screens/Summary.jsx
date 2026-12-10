@@ -215,7 +215,7 @@ export default function Summary({ say }) {
           <h2 className="text-2xl font-bold mb-2">🔑 PIN เจ้าของร้าน</h2>
           <p className="text-stone-600 mb-3">PIN ใช้ยืนยันการยกเลิกบิลและลบร้าน</p>
           <button onClick={() => setPinOpen(true)} className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold">เปลี่ยน PIN</button>
-          <p className="text-stone-600 mt-4 mb-2">ลืม PIN? ต้องยืนยันตัวตนด้วยบัญชี Google ของเจ้าของร้านอีกครั้ง (Google จะถามรหัสผ่าน)</p>
+          <p className="text-stone-600 mt-4 mb-2">ลืม PIN? ยืนยันตัวตนด้วยบัญชี Google ของเจ้าของร้านอีกครั้ง</p>
           <a href="/api/auth/google?reauth=1" className="flex items-center justify-center w-full h-14 rounded-2xl bg-stone-100 text-stone-700 text-xl font-bold">ลืม PIN</a>
         </section>
 
