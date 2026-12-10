@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createStore } from '../lib/api'
 import { inputCls, bigBtn } from './ui'
+import RecoveryCode from './RecoveryCode'
 
 // Site key ของ Turnstile (ไม่ลับ ใส่ในหน้าเว็บได้)
 const SITE_KEY = '0x4AAAAAAGnD2EjPvQGH9a2D'
@@ -21,6 +22,7 @@ export default function Setup({ onDone }) {
   const [ts, setTs] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
+  const [code, setCode] = useState('') // รหัสกู้คืนที่เพิ่งออก (โชว์ครั้งเดียวก่อนเข้าแอป)
   const boxRef = useRef(null)
   const idRef = useRef(null)
 
@@ -60,8 +62,10 @@ export default function Setup({ onDone }) {
   const submit = async () => {
     setBusy(true); setMsg('')
     try {
-      await createStore(name.trim(), pin, ts)
-      await onDone()
+      const d = await createStore(name.trim(), pin, ts)
+      // ถ้ามีรหัสกู้คืน ต้องโชว์ก่อน (ยังไม่เรียก onDone เพราะจะพาเข้าแอปทันที)
+      if (d && d.recovery_code) setCode(d.recovery_code)
+      else await onDone()
     } catch (e) {
       if (e.message === 'already_has_store') return onDone()
       setMsg(MSG[e.message] || 'สร้างร้านไม่สำเร็จ ลองใหม่อีกครั้ง')
@@ -72,6 +76,8 @@ export default function Setup({ onDone }) {
       }
     } finally { setBusy(false) }
   }
+
+  if (code) return <RecoveryCode code={code} onDone={onDone} title="ร้านสร้างเสร็จแล้ว จดรหัสกู้คืนก่อนเริ่มใช้" />
 
   return (
     <div className="h-dvh flex items-center justify-center bg-amber-50 p-4">

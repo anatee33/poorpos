@@ -23,6 +23,8 @@ export const deleteStore = (pin, confirm_name) =>
   req('/api/delete-store', { method: 'POST', body: JSON.stringify({ pin, confirm_name }) })
 export const setPin = (body) =>
   req('/api/pin', { method: 'POST', body: JSON.stringify(body) })
+export const createRecovery = (pin) =>
+  req('/api/recovery', { method: 'POST', body: JSON.stringify({ pin }) })
 export const logout = () => req('/api/auth/logout', { method: 'POST' })
 export const loginWithGoogle = () => { window.location.href = '/api/auth/google' }
 

@@ -1,4 +1,5 @@
 import { hashPin, json, readSession } from '../_lib/util.js'
+import { hashRecovery, newRecoveryCode } from '../_lib/recovery.js'
 
 const DAY = 864e5
 const TZ = 7 * 3600e3
@@ -26,7 +27,7 @@ async function verifyTurnstile(token, secret, ip) {
   }
 }
 
-// สร้างร้าน (1 บัญชี = 1 ร้าน) + ตั้ง PIN เจ้าของ ทดลองใช้ฟรี 30 วัน
+// สร้างร้าน (1 บัญชี = 1 ร้าน) + ตั้ง PIN เจ้าของ + ออกรหัสกู้คืน (โชว์ครั้งเดียว) ทดลองใช้ฟรี 30 วัน
 export async function onRequestPost({ request, env }) {
   const uid = await readSession(request, env)
   if (!uid) return json({ error: 'unauthorized' }, 401)
@@ -46,6 +47,8 @@ export async function onRequestPost({ request, env }) {
   const dailyMax = num(env.SIGNUP_DAILY_MAX, 200)
   const storesMax = num(env.STORES_MAX, 1000)
   const pinHash = await hashPin(pin)
+  const recoveryCode = newRecoveryCode()
+  const recoveryHash = await hashRecovery(recoveryCode)
   try {
     const res = await env.DB.batch([
       env.DB.prepare(
@@ -53,8 +56,8 @@ export async function onRequestPost({ request, env }) {
         'SELECT ?1, ?2, ?3, ?4 ' +
         'WHERE (SELECT COUNT(*) FROM stores WHERE created_at >= ?5) < ?6 AND (SELECT COUNT(*) FROM stores) < ?7'
       ).bind(uid, name, now + 30 * DAY, now, dayStart, dailyMax, storesMax),
-      env.DB.prepare("INSERT INTO staff (store_id, name, role, pin_hash) SELECT id, 'เจ้าของ', 1, ?2 FROM stores WHERE owner_id = ?1")
-        .bind(uid, pinHash),
+      env.DB.prepare("INSERT INTO staff (store_id, name, role, pin_hash, recovery_hash) SELECT id, 'เจ้าของ', 1, ?2, ?3 FROM stores WHERE owner_id = ?1")
+        .bind(uid, pinHash, recoveryHash),
     ])
     if (!res[0].meta || !res[0].meta.changes) return json({ error: 'signup_full' }, 429)
   } catch (e) {
@@ -62,7 +65,7 @@ export async function onRequestPost({ request, env }) {
     console.error(e)
     return json({ error: 'db_error' }, 500)
   }
-  return json({ ok: true }, 201)
+  return json({ ok: true, recovery_code: recoveryCode }, 201)
 }
 
 // แก้ข้อมูลร้านของตัวเอง ตอนนี้รองรับเฉพาะเลขพร้อมเพย์ (ส่ง null เพื่อลบ)

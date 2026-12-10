@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getSummary, voidSale, deleteStore, setPin as sendPin } from '../lib/api'
+import { getSummary, voidSale, deleteStore, createRecovery, setPin as sendPin } from '../lib/api'
 import { baht } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
+import RecoveryCode from './RecoveryCode'
 
 const bkk = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
 
@@ -20,6 +21,15 @@ const VOID_ERR = {
 const DEL_ERR = {
   bad_pin: 'PIN ไม่ถูกต้อง',
   bad_confirm: 'ชื่อร้านที่พิมพ์ไม่ตรงกับชื่อร้านจริง',
+  locked: 'ใส่ PIN ผิดหลายครั้ง ล็อกไว้ 5 นาที',
+  no_store: 'ไม่พบร้านนี้แล้ว',
+  no_staff: 'ไม่พบ PIN เจ้าของร้าน',
+  unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
+}
+
+const REC_ERR = {
+  bad_pin: 'PIN ไม่ถูกต้อง',
+  bad_pin_format: 'PIN ต้องเป็นตัวเลข 4-6 หลัก',
   locked: 'ใส่ PIN ผิดหลายครั้ง ล็อกไว้ 5 นาที',
   no_store: 'ไม่พบร้านนี้แล้ว',
   no_staff: 'ไม่พบ PIN เจ้าของร้าน',
@@ -50,6 +60,10 @@ export default function Summary({ say }) {
   const [oldPin, setOldPin] = useState('')
   const [newPin, setNewPin] = useState('')
   const [pinBusy, setPinBusy] = useState(false)
+  const [recOpen, setRecOpen] = useState(false)
+  const [recPin, setRecPin] = useState('')
+  const [recBusy, setRecBusy] = useState(false)
+  const [recCode, setRecCode] = useState('')
   const today = bkk()
 
   const load = useCallback(async () => {
@@ -68,11 +82,13 @@ export default function Summary({ say }) {
   const pinOk = /^\d{4,6}$/.test(pin)
   const delPinOk = /^\d{4,6}$/.test(delPin)
   const changeOk = /^\d{4,6}$/.test(oldPin) && /^\d{4,6}$/.test(newPin)
+  const recPinOk = /^\d{4,6}$/.test(recPin)
   const n = bills.length
 
   const closeVoid = () => { setTarget(null); setPin('') }
   const closeDel = () => { setDelOpen(false); setDelName(''); setDelPin('') }
   const closePin = () => { setPinOpen(false); setOldPin(''); setNewPin('') }
+  const closeRec = () => { setRecOpen(false); setRecPin('') }
 
   const doVoid = async () => {
     setBusy(true)
@@ -114,6 +130,28 @@ export default function Summary({ say }) {
       say(PIN_ERR[e.message] || 'เปลี่ยน PIN ไม่สำเร็จ')
     }
     setPinBusy(false)
+  }
+
+  const doRecovery = async () => {
+    setRecBusy(true)
+    try {
+      const d = await createRecovery(recPin)
+      closeRec()
+      setRecCode(d.recovery_code)
+    } catch (e) {
+      if (e.message === 'bad_pin') setRecPin('')
+      say(REC_ERR[e.message] || 'สร้างรหัสกู้คืนไม่สำเร็จ')
+    }
+    setRecBusy(false)
+  }
+
+  // โชว์รหัสกู้คืนใหม่เต็มจอ (ครั้งเดียว) ทับหน้านี้จนกว่าจะกดไปต่อ
+  if (recCode) {
+    return (
+      <div className="fixed inset-0 z-50">
+        <RecoveryCode code={recCode} onDone={() => setRecCode('')} title="รหัสกู้คืนใหม่ของร้าน (รหัสเก่าใช้ไม่ได้แล้ว)" />
+      </div>
+    )
   }
 
   return (
@@ -215,8 +253,10 @@ export default function Summary({ say }) {
           <h2 className="text-2xl font-bold mb-2">🔑 PIN เจ้าของร้าน</h2>
           <p className="text-stone-600 mb-3">PIN ใช้ยืนยันการยกเลิกบิลและลบร้าน</p>
           <button onClick={() => setPinOpen(true)} className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold">เปลี่ยน PIN</button>
-          <p className="text-stone-600 mt-4 mb-2">ลืม PIN? ยืนยันตัวตนด้วยบัญชี Google ของเจ้าของร้านอีกครั้ง</p>
-          <a href="/api/auth/google?reauth=1" className="flex items-center justify-center w-full h-14 rounded-2xl bg-stone-100 text-stone-700 text-xl font-bold">ลืม PIN</a>
+          <p className="text-stone-600 mt-4 mb-2">ลืม PIN? ใช้รหัสกู้คืนที่จดไว้ตอนสร้างร้านเพื่อตั้ง PIN ใหม่</p>
+          <a href="/?resetpin=1" className="flex items-center justify-center w-full h-14 rounded-2xl bg-stone-100 text-stone-700 text-xl font-bold">ลืม PIN</a>
+          <p className="text-stone-600 mt-4 mb-2">ทำรหัสกู้คืนหาย? สร้างรหัสใหม่ได้ด้วย PIN ปัจจุบัน (รหัสเดิมจะใช้ไม่ได้อีก)</p>
+          <button onClick={() => setRecOpen(true)} className="w-full h-14 rounded-2xl bg-stone-100 text-stone-700 text-xl font-bold">สร้างรหัสกู้คืนใหม่</button>
         </section>
 
         <section className="bg-white rounded-3xl p-5 shadow-sm">
@@ -261,6 +301,22 @@ export default function Summary({ say }) {
               onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
             <button onClick={doChangePin} disabled={!changeOk || pinBusy}
               className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึก PIN ใหม่</button>
+          </div>
+        </Modal>
+      )}
+
+      {recOpen && (
+        <Modal>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">สร้างรหัสกู้คืนใหม่</h2>
+              <button onClick={closeRec} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+            </div>
+            <p className="text-stone-600">ใส่ PIN เจ้าของร้านปัจจุบัน (4-6 หลัก) เพื่อยืนยัน รหัสใหม่จะแสดงครั้งเดียว</p>
+            <input type="password" inputMode="numeric" maxLength={6} placeholder="PIN" value={recPin}
+              onChange={(e) => setRecPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
+            <button onClick={doRecovery} disabled={!recPinOk || recBusy}
+              className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">สร้างรหัสใหม่</button>
           </div>
         </Modal>
       )}
