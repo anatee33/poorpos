@@ -39,8 +39,9 @@ export default function Login() {
           <div className="absolute left-8 top-10 hidden h-0 w-0 border-b-[44px] border-l-[26px] border-r-[26px] border-b-yellow-300 border-l-transparent border-r-transparent sm:block" />
         </div>
         <div className="relative">
-          <h1 className="text-4xl font-bold text-stone-900 md:text-5xl">ระบบ POS สำหรับร้านค้าเล็ก</h1>
-          <p className="mt-3 text-2xl font-semibold text-emerald-900">ใช้งานง่าย ไม่ต้องติดตั้ง</p>
+          <h1 className="text-5xl font-extrabold text-stone-900 md:text-6xl">Poor <span className="text-emerald-700">POS</span></h1>
+          <p className="mt-3 text-2xl font-bold text-stone-800 md:text-3xl">ระบบขายของง่ายๆ ที่ไม่ธรรมดา</p>
+          <p className="mt-2 text-xl font-semibold text-emerald-900">ใช้งานง่าย ไม่ต้องติดตั้ง</p>
           <div className="mx-auto mt-8 max-w-sm">
             <button onClick={loginWithGoogle} className="w-full rounded-full border-2 border-blue-600 bg-white px-6 py-4 text-xl font-bold text-stone-800 shadow-[0_0_0_6px_rgba(37,99,235,0.2)]">
               เข้าสู่ระบบด้วย Google
