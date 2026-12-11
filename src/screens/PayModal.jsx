@@ -58,7 +58,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
         {done.pay === 0 && (
           <div className="bg-amber-100 rounded-2xl p-5"><div className="text-xl text-stone-600">เงินทอน</div><div className="text-6xl font-bold text-amber-700">{baht(done.change)}</div></div>
         )}
-        <div className="min-h-[3.5rem] flex items-center justify-center px-2 text-xl text-stone-600">{blessing}</div>
+        <div className="min-h-[3.5rem] flex items-center justify-center px-2 text-xl text-stone-600">{blessing ? '"' + blessing + '"' : ''}</div>
         <button onClick={onClose} className="w-full h-20 rounded-2xl bg-emerald-600 text-white text-2xl font-bold">เริ่มบิลใหม่</button>
       </div>
     </Modal>
