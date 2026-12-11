@@ -5,16 +5,16 @@ const PROS = [
   'ไม่ต้องติดตั้ง',
   'ขายง่าย ใช้ง่าย คิดเงินทอนอัตโนมัติ',
   'มีระบบรับเงินสด และ QR พร้อมเพย์',
-  'ดูยอดขายและสรุปบิลรายวัน ย้อนหลัง 7 วัน',
+  'ดูยอดขายและสรุปบิลรายวัน ย้อนหลัง 7\u00a0วัน',
   'ล็อกอินได้หลายเครื่อง ดูยอดขายได้ทุกที่',
   'เพิ่มสินค้าได้เองทุกชนิด เหมาะกับร้านค้าหลากหลายประเภท',
-  'ดาวน์โหลดบิลเป็นไฟล์ Excel (CSV) เก็บไว้เองได้',
+  'ดาวน์โหลดบิลเป็นไฟล์ Excel เก็บไว้เองได้',
   'ต่ออายุด้วยตัวเองเท่านั้น ไม่มีการหักเงินอัตโนมัติ',
 ]
 
 const CONS = [
   'ล็อกอินได้เฉพาะอีเมล Google เท่านั้น',
-  'ดูรายละเอียดบิลย้อนหลังได้ 35 วัน',
+  'ดูรายละเอียดบิลย้อนหลังได้ 35\u00a0วัน',
   'รองรับสูงสุด 320 บิลต่อวัน',
   'ไม่มีระบบสต็อกสินค้า',
   'ไม่รองรับการเชื่อมต่อเครื่องพิมพ์ใบเสร็จ',
@@ -37,21 +37,21 @@ export default function Login() {
       </div>
       <div className="w-full max-w-3xl grid gap-6 md:grid-cols-2">
         <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-6 shadow-sm">
-          <h2 className="text-xl font-bold text-emerald-800 mb-3">✅ ข้อดี</h2>
+          <h2 className="text-xl font-bold text-emerald-800 mb-3">ข้อดี</h2>
           <ul className="space-y-2 text-stone-700">
             {PROS.map((t) => (
-              <li key={t} className="flex gap-2"><span className="text-emerald-600">✔</span><span>{t}</span></li>
+              <li key={t} className="flex gap-2"><span className="font-bold text-emerald-600">✓</span><span>{t}</span></li>
             ))}
           </ul>
         </div>
-        <div className="bg-stone-100 border border-stone-200 rounded-3xl p-6 shadow-sm">
-          <h2 className="text-xl font-bold text-stone-700 mb-3">⚠️ ข้อจำกัด</h2>
+        <div className="flex flex-col bg-stone-100 border border-stone-200 rounded-3xl p-6 shadow-sm">
+          <h2 className="text-xl font-bold text-stone-700 mb-3">ข้อจำกัด</h2>
           <ul className="space-y-2 text-stone-700">
             {CONS.map((t) => (
               <li key={t} className="flex gap-2"><span className="text-stone-400">•</span><span>{t}</span></li>
             ))}
           </ul>
-          <p className="mt-3 text-stone-500">รายละเอียดเต็มดู<a href="/terms" className="underline">ข้อกำหนดการใช้งาน</a></p>
+          <p className="mt-auto pt-4 text-stone-500">รายละเอียดเต็มดู<a href="/terms" className="underline">ข้อกำหนดการใช้งาน</a></p>
         </div>
       </div>
       <p className="text-sm text-stone-500">
