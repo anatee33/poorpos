@@ -32,10 +32,8 @@ export async function onRequestGet({ request, env }) {
      ON CONFLICT(google_sub) DO UPDATE SET email = excluded.email RETURNING id`
   ).bind(p.sub, p.email, Date.now()).first()
 
-  // state ลงท้าย .r = ล็อกอินแบบบังคับถามรหัสผ่านเพื่อรีเซ็ต PIN ประทับเวลาไว้ใน session (ใช้ได้ 10 นาที)
-  const reauth = state.endsWith('.r')
-  const h = new Headers({ location: reauth ? '/?resetpin=1' : HOME })
-  h.append('set-cookie', setCookie('pp_session', await signSession(env.SESSION_SECRET, row.id, 30, reauth), 30 * 86400))
+  const h = new Headers({ location: HOME })
+  h.append('set-cookie', setCookie('pp_session', await signSession(env.SESSION_SECRET, row.id, 30), 30 * 86400))
   h.append('set-cookie', clear)
   return new Response(null, { status: 302, headers: h })
 }

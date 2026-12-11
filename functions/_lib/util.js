@@ -21,10 +21,8 @@ export const setCookie = (name, value, maxAge) =>
 const hmacKey = (secret, usage) =>
   crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, usage)
 
-// reauth = true: ล็อกอินรอบนี้ผ่านการบังคับถามรหัสผ่าน Google ประทับเวลาไว้ในฟิลด์ r
-export async function signSession(secret, uid, days = 30, reauth = false) {
+export async function signSession(secret, uid, days = 30) {
   const payload = { u: uid, e: Date.now() + days * 864e5 }
-  if (reauth) payload.r = Date.now()
   const body = b64u(enc.encode(JSON.stringify(payload)))
   const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret, ['sign']), enc.encode(body))
   return body + '.' + b64u(sig)
@@ -48,13 +46,6 @@ async function parseSession(request, env) {
 export async function readSession(request, env) {
   const p = await parseSession(request, env)
   return p ? p.u : null
-}
-
-// คืน user id เฉพาะ session ที่เพิ่งล็อกอินแบบบังคับถามรหัสผ่านภายใน maxMs (ค่าเริ่มต้น 10 นาที)
-export async function readFreshSession(request, env, maxMs = 10 * 60 * 1000) {
-  const p = await parseSession(request, env)
-  if (!p || !Number.isFinite(p.r) || p.r < Date.now() - maxMs || p.r > Date.now() + 60000) return null
-  return p.u
 }
 
 const ITER = 100000 // เพดานของ PBKDF2 บน Workers
