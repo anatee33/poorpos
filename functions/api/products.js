@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
-// แก้ชื่อและราคาสินค้า เรียกแบบ PATCH /api/products?id=123 (ส่งเฉพาะช่องที่ต้องการแก้)
+// แก้ชื่อ ราคา ไอคอน หมวดของสินค้า เรียกแบบ PATCH /api/products?id=123 (ส่งเฉพาะช่องที่ต้องการแก้)
 export async function onRequestPatch({ request, env }) {
   const store = await getStore(request, env)
   if (!store) return json({ error: 'unauthorized' }, 401)
@@ -55,7 +55,13 @@ export async function onRequestPatch({ request, env }) {
   try { b = await request.json() } catch { return json({ error: 'bad_json' }, 400) }
   const hasName = b.name !== undefined
   const hasPrice = b.price !== undefined
-  if (!hasName && !hasPrice) return json({ error: 'nothing_to_update' }, 400)
+  const hasIcon = b.icon !== undefined
+  const hasCat = b.category !== undefined
+  if (!hasName && !hasPrice && !hasIcon && !hasCat) return json({ error: 'nothing_to_update' }, 400)
+  const icon = hasIcon ? String(b.icon || '').trim() : null
+  if (hasIcon && (icon.length < 1 || [...icon].length > 8)) return json({ error: 'bad_icon' }, 400)
+  const category = hasCat && b.category ? String(b.category).trim() : null
+  if (hasCat && category && category.length > 30) return json({ error: 'bad_category' }, 400)
   const name = hasName ? String(b.name || '').trim() : null
   if (hasName && (name.length < 1 || name.length > 80)) return json({ error: 'bad_name' }, 400)
   const price = b.price
@@ -65,6 +71,8 @@ export async function onRequestPatch({ request, env }) {
     const args = []
     if (hasName) { args.push(name); sets.push('name = ?' + args.length) }
     if (hasPrice) { args.push(price); sets.push('price = ?' + args.length) }
+    if (hasIcon) { args.push(icon); sets.push('icon = ?' + args.length) }
+    if (hasCat) { args.push(category); sets.push('category = ?' + args.length) }
     args.push(id, store.id)
     const r = await env.DB.prepare('UPDATE products SET ' + sets.join(', ') + ' WHERE id = ?' + (args.length - 1) + ' AND store_id = ?' + args.length).bind(...args).run()
     if (!r.meta || !r.meta.changes) return json({ error: 'not_found' }, 404)
