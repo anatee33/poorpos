@@ -75,7 +75,7 @@ export default function Shop({ store, reload }) {
       </header>
       {expired && <div className="bg-rose-600 text-white text-center py-2">แพ็กเกจหมดอายุ ดูข้อมูลได้อย่างเดียว</div>}
       <main className="flex-1 overflow-hidden">
-        {tab === 'sell' && <Sell store={store} products={products} cart={cart} setCart={setCart} expired={expired} say={say} reload={reload} onQueued={countPending} />}
+                {tab === 'sell' && <Sell store={store} products={products} setProducts={setProducts} cart={cart} setCart={setCart} expired={expired} say={say} reload={reload} onQueued={countPending} />}
                 {tab === 'summary' && <Summary store={store} expired={expired} say={say} reload={reload} />}
                 {tab === 'products' && <Products store={store} products={products} setProducts={setProducts} expired={expired} say={say} reload={reload} />}      
       </main>

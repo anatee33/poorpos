@@ -1,18 +1,20 @@
 import { useState } from 'react'
-import { postSale } from '../lib/api'
+import { postSale, moveProduct } from '../lib/api'
 import { baht, sumTotal, sumQty } from '../lib/money'
 import { Empty } from './ui'
 import PayModal from './PayModal'
 import { queue, isNet } from '../lib/queue'
 
-export default function Sell({ store, products, cart, setCart, expired, say, reload, onQueued }) {
+export default function Sell({ store, products, setProducts, cart, setCart, expired, say, reload, onQueued }) {
   const [cat, setCat] = useState('ทั้งหมด')
   const [sheet, setSheet] = useState(false)
   const [paying, setPaying] = useState(false)
+  const [sort, setSort] = useState(false)
+  const [moving, setMoving] = useState(false)
   const [big, setBig] = useState(() => { try { return localStorage.getItem('pp_big') === '1' } catch { return false } })
   const toggleBig = () => setBig((b) => { const v = !b; try { localStorage.setItem('pp_big', v ? '1' : '0') } catch {} return v })
   const cats = ['ทั้งหมด', ...store.categories.filter((c) => products.some((p) => p.category === c))]
-  const list = cat === 'ทั้งหมด' ? products : products.filter((p) => p.category === cat)
+  const list = sort || cat === 'ทั้งหมด' ? products : products.filter((p) => p.category === cat)
   const total = sumTotal(cart)
   const count = sumQty(cart)
 
@@ -24,6 +26,32 @@ export default function Sell({ store, products, cart, setCart, expired, say, rel
   }
   const qty = (i, d) => setCart((c) => c.map((x) => (x.i === i ? { ...x, q: x.q + d } : x)).filter((x) => x.q > 0))
   const openPay = () => { setSheet(false); setPaying(true) }
+
+  const move = async (id, dir) => {
+    setMoving(true)
+    try {
+      await moveProduct(id, dir)
+      setProducts((ps) => {
+        const a = [...ps]
+        const k = a.findIndex((x) => x.id === id)
+        const m = dir === 'up' ? k - 1 : k + 1
+        if (k < 0 || m < 0 || m >= a.length) return ps
+        const t = a[k]; a[k] = a[m]; a[m] = t
+        return a
+      })
+    } catch (e) {
+      say('ย้ายไม่สำเร็จ: ' + e.message)
+    }
+    setMoving(false)
+  }
+
+  const face = (p) => (
+    <>
+      <span className={(big ? 'text-6xl py-2 ' : 'text-4xl py-1 ') + 'leading-none'}>{p.icon}</span>
+      <span className={(big ? 'text-lg ' : 'text-sm ') + 'font-medium text-center leading-tight line-clamp-2 break-words w-full'}>{p.name}</span>
+      <span className={(big ? 'text-2xl ' : 'text-lg ') + 'font-bold text-emerald-700'}>{baht(p.price)}</span>
+    </>
+  )
 
   const save = async (received, pay = 0) => {
     const sale = {
@@ -46,26 +74,43 @@ export default function Sell({ store, products, cart, setCart, expired, say, rel
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex gap-2 overflow-x-auto px-4 py-3 shrink-0">
-        {cats.map((c) => (
-          <button key={c} onClick={() => setCat(c)}
-            className={'shrink-0 px-5 h-12 rounded-full text-lg font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
-         ))}
-        <button onClick={toggleBig} className="shrink-0 ml-auto px-4 h-12 rounded-full text-base border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>
+      <div className="flex items-center gap-2 px-4 py-3 shrink-0">
+        {sort ? (
+          <div className="flex-1 min-w-0 text-stone-600">โหมดจัดเรียง แตะ ◀ ▶ เพื่อย้ายสินค้า</div>
+        ) : (
+          <div className="flex-1 min-w-0 flex gap-2 overflow-x-auto">
+            {cats.map((c) => (
+              <button key={c} onClick={() => setCat(c)}
+                className={'shrink-0 px-5 h-12 rounded-full text-lg font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
+            ))}
+          </div>
+        )}
+        {!sort && <button onClick={toggleBig} className="shrink-0 px-3 h-12 rounded-full text-base border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>}
+        <button onClick={() => setSort((s) => !s)} disabled={expired} className={'shrink-0 px-3 h-12 rounded-full text-base border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         {list.length === 0 ? <Empty icon="📦" text="ยังไม่มีสินค้า ไปเพิ่มที่เมนู “สินค้า”" /> : (
           <div className={'grid gap-2 ' + (big ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7')}>
-            {list.map((p) => {
+            {list.map((p, i) => {
+              if (sort) {
+                return (
+                  <div key={p.id} className={'bg-white rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 border-dashed border-emerald-300 ' + (big ? 'p-4' : 'p-2')}>
+                    {face(p)}
+                    <div className="flex gap-2 mt-1">
+                      <button onClick={() => move(p.id, 'up')} disabled={moving || i === 0} className="h-10 w-12 rounded-lg bg-stone-100 text-lg disabled:opacity-40">◀</button>
+                      <button onClick={() => move(p.id, 'down')} disabled={moving || i === list.length - 1} className="h-10 w-12 rounded-lg bg-stone-100 text-lg disabled:opacity-40">▶</button>
+                    </div>
+                  </div>
+                )
+              }
               const n = cart.find((x) => x.i === p.id)?.q || 0
               return (
                 <button key={p.id} onClick={() => add(p)}
-                 className={'relative bg-white rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 active:scale-95 ' + (big ? 'p-4 ' : 'p-2 ') + (n ? 'border-emerald-500' : 'border-transparent')}>
+                  className={'relative bg-white rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 active:scale-95 ' + (big ? 'p-4 ' : 'p-2 ') + (n ? 'border-emerald-500' : 'border-transparent')}>
                   {n > 0 && <span className="absolute top-2 right-2 bg-emerald-600 text-white text-lg font-bold rounded-full min-w-9 h-9 px-2 flex items-center justify-center">{n}</span>}
-                  <span className={(big ? 'text-6xl py-2 ' : 'text-4xl py-1 ') + 'leading-none'}>{p.icon}</span>
-                  <span className={(big ? 'text-lg ' : 'text-sm ') + 'font-medium text-center leading-tight line-clamp-2 break-words w-full'}>{p.name}</span>
-                  <span className={(big ? 'text-2xl ' : 'text-lg ') + 'font-bold text-emerald-700'}>{baht(p.price)}</span></button>
+                  {face(p)}
+                </button>
               )
             })}
           </div>
@@ -74,10 +119,10 @@ export default function Sell({ store, products, cart, setCart, expired, say, rel
 
       <div className="bg-white border-t-2 border-stone-200 p-3 flex gap-3 shrink-0">
         <button onClick={() => setSheet(true)} disabled={!count} className="flex-1 h-16 rounded-2xl border-2 border-stone-300 text-left px-4 disabled:opacity-50">
-      <div className="text-sm text-stone-500 whitespace-nowrap">🧺 {count} ชิ้น · แตะเพื่อดู</div>
-      <div className="text-2xl font-bold">{baht(total)}</div>
+          <div className="text-sm text-stone-500 whitespace-nowrap">🧺 {count} ชิ้น · แตะเพื่อดู</div>
+          <div className="text-2xl font-bold">{baht(total)}</div>
         </button>
-       <button onClick={openPay} disabled={!count || expired} className="h-16 px-4 shrink-0 whitespace-nowrap rounded-2xl bg-emerald-600 text-white text-2xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
+        <button onClick={openPay} disabled={!count || expired} className="h-16 px-4 shrink-0 whitespace-nowrap rounded-2xl bg-emerald-600 text-white text-2xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
       </div>
 
       {sheet && (
