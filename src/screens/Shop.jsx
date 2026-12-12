@@ -69,7 +69,7 @@ export default function Shop({ store, reload }) {
   return (
     <div className="h-dvh flex flex-col bg-amber-50 text-stone-800 select-none">
       <header className="bg-emerald-600 text-white px-4 py-3 flex justify-between items-center shadow">
-        <h1 className="text-2xl font-bold truncate flex items-center gap-2"><img src="/logo.svg" alt="" className="h-9 w-9 shrink-0 rounded-full bg-white p-1" /><span className="truncate">{store.name}</span></h1>
+       <h1 className="text-2xl font-bold truncate flex items-center gap-2"><button onClick={() => { if (cart.length === 0 || window.confirm('มีสินค้าในตะกร้า รีเฟรชจะล้างตะกร้า ต้องการรีเฟรชไหม?')) window.location.reload() }} aria-label="รีเฟรช" className="shrink-0"><img src="/logo.svg" alt="" className="h-9 w-9 rounded-full bg-white p-1" /></button><span className="truncate">{store.name}</span></h1>
         {pending > 0 && <span className="bg-amber-300 text-stone-800 text-sm font-bold rounded-full px-3 py-1 shrink-0">⏳ รอส่ง {pending}</span>}
         <button onClick={signOut} className="text-emerald-50 underline">ออก</button>
       </header>
