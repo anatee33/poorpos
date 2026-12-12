@@ -33,6 +33,8 @@ export const addProduct = (p) =>
   req('/api/products', { method: 'POST', body: JSON.stringify(p) }).then((d) => d.product)
 export const deleteProduct = (id) =>
   req('/api/products?id=' + encodeURIComponent(id), { method: 'DELETE' })
+export const updateProduct = (id, fields) =>
+  req('/api/products?id=' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(fields) })
 
 export const postSale = (sale) => req('/api/sales', { method: 'POST', body: JSON.stringify(sale) })
 export const getSummary = () => req('/api/summary')

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { addProduct, deleteProduct } from '../lib/api'
+import { addProduct, deleteProduct, updateProduct } from '../lib/api'
 import { baht, toSatang } from '../lib/money'
-import { Empty, inputCls } from './ui'
+import { Empty, Modal, inputCls } from './ui'
 
 const ICONS = ['💧','🥤','☕','🍼','🥛','🍺','🍜','🍚','🥚','🍞','🍪','🍫','🍬','🍦','🚿','🛁','🚽','💊','🔋','📦']
 
@@ -11,6 +11,11 @@ export default function Products({ store, products, setProducts, expired, say })
   const [category, setCategory] = useState(store.categories[0])
   const [icon, setIcon] = useState(ICONS[0])
   const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [eName, setEName] = useState('')
+  const [ePrice, setEPrice] = useState('')
+  const [eBusy, setEBusy] = useState(false)
+  const editOk = eName.trim() && Number(ePrice) > 0 && !expired
   const valid = name.trim() && Number(price) > 0 && !expired
 
   const add = async () => {
@@ -42,8 +47,40 @@ export default function Products({ store, products, setProducts, expired, say })
     }
   }
 
+  const openEdit = (p) => { setEditing(p); setEName(p.name); setEPrice(String(p.price / 100)) }
+  const saveEdit = async () => {
+    setEBusy(true)
+    try {
+      const fields = { name: eName.trim(), price: Math.round(toSatang(ePrice)) }
+      await updateProduct(editing.id, fields)
+      setProducts((ps) => ps.map((x) => (x.id === editing.id ? { ...x, ...fields } : x)))
+      setEditing(null)
+      say('✅ แก้ “' + fields.name + '” แล้ว')
+    } catch (e) {
+      say('แก้ไม่สำเร็จ: ' + e.message)
+    }
+    setEBusy(false)
+  }
+
   return (
     <div className="h-full overflow-y-auto">
+      {editing && (
+        <Modal>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">แก้สินค้า</h2>
+              <button onClick={() => setEditing(null)} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+            </div>
+            <label className="block"><span className="text-lg">ชื่อสินค้า</span>
+              <input value={eName} onChange={(e) => setEName(e.target.value)} className={inputCls + ' mt-1'} /></label>
+            <label className="block"><span className="text-lg">ราคา (บาท)</span>
+              <input type="number" inputMode="decimal" value={ePrice} onChange={(e) => setEPrice(e.target.value)} className={inputCls + ' mt-1'} /></label>
+            <button onClick={saveEdit} disabled={!editOk || eBusy}
+              className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึก</button>
+          </div>
+        </Modal>
+      )}
+
       <div className="max-w-3xl mx-auto p-4 space-y-6">
         <section className="bg-white rounded-3xl p-5 shadow-sm space-y-4">
           <h2 className="text-2xl font-bold">➕ เพิ่มสินค้าใหม่</h2>
@@ -78,6 +115,7 @@ export default function Products({ store, products, setProducts, expired, say })
               <span className="text-4xl">{p.icon}</span>
               <div className="flex-1 min-w-0"><div className="text-xl font-medium truncate">{p.name}</div><div className="text-stone-500">{p.category}</div></div>
               <span className="text-xl font-bold text-emerald-700">{baht(p.price)}</span>
+              <button onClick={() => openEdit(p)} disabled={expired} className="h-12 px-3 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">✏️ แก้</button>
               <button onClick={() => remove(p)} disabled={expired} className="h-12 px-4 rounded-xl bg-rose-50 text-rose-600 text-lg disabled:opacity-40">🗑️ ลบ</button>
             </div>
           ))}

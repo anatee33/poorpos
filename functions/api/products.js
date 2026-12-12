@@ -45,6 +45,36 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
+// แก้ชื่อและราคาสินค้า เรียกแบบ PATCH /api/products?id=123 (ส่งเฉพาะช่องที่ต้องการแก้)
+export async function onRequestPatch({ request, env }) {
+  const store = await getStore(request, env)
+  if (!store) return json({ error: 'unauthorized' }, 401)
+  const id = Number(new URL(request.url).searchParams.get('id'))
+  if (!Number.isInteger(id)) return json({ error: 'bad_id' }, 400)
+  let b
+  try { b = await request.json() } catch { return json({ error: 'bad_json' }, 400) }
+  const hasName = b.name !== undefined
+  const hasPrice = b.price !== undefined
+  if (!hasName && !hasPrice) return json({ error: 'nothing_to_update' }, 400)
+  const name = hasName ? String(b.name || '').trim() : null
+  if (hasName && (name.length < 1 || name.length > 80)) return json({ error: 'bad_name' }, 400)
+  const price = b.price
+  if (hasPrice && (!Number.isInteger(price) || price < 0 || price > 100000000)) return json({ error: 'bad_price' }, 400)
+  try {
+    const sets = []
+    const args = []
+    if (hasName) { args.push(name); sets.push('name = ?' + args.length) }
+    if (hasPrice) { args.push(price); sets.push('price = ?' + args.length) }
+    args.push(id, store.id)
+    const r = await env.DB.prepare('UPDATE products SET ' + sets.join(', ') + ' WHERE id = ?' + (args.length - 1) + ' AND store_id = ?' + args.length).bind(...args).run()
+    if (!r.meta || !r.meta.changes) return json({ error: 'not_found' }, 404)
+  } catch (e) {
+    console.error(e)
+    return json({ error: 'db_error' }, 500)
+  }
+  return json({ ok: true })
+}
+
 // ลบสินค้า เรียกแบบ DELETE /api/products?id=123
 export async function onRequestDelete({ request, env }) {
   const store = await getStore(request, env)
