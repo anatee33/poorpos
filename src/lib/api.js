@@ -41,8 +41,8 @@ export const renameCategory = (from, to) =>
   req('/api/categories', { method: 'PATCH', body: JSON.stringify({ from, to }) })
 export const deleteCategory = (name) =>
   req('/api/categories?name=' + encodeURIComponent(name), { method: 'DELETE' })
-export const moveProduct = (id, dir) =>
-  req('/api/product-order', { method: 'POST', body: JSON.stringify({ id, dir }) })
+export const moveProduct = (id, dir, withId) =>
+  req('/api/product-order', { method: 'POST', body: JSON.stringify({ id, dir, with: withId }) })
 
 export const postSale = (sale) => req('/api/sales', { method: 'POST', body: JSON.stringify(sale) })
 export const getSummary = () => req('/api/summary')

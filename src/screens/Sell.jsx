@@ -14,7 +14,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
   const [big, setBig] = useState(() => { try { return localStorage.getItem('pp_big') === '1' } catch { return false } })
   const toggleBig = () => setBig((b) => { const v = !b; try { localStorage.setItem('pp_big', v ? '1' : '0') } catch {} return v })
   const cats = ['ทั้งหมด', ...store.categories.filter((c) => products.some((p) => p.category === c))]
-  const list = sort || cat === 'ทั้งหมด' ? products : products.filter((p) => p.category === cat)
+  const list = cat === 'ทั้งหมด' ? products : products.filter((p) => p.category === cat)
   const total = sumTotal(cart)
   const count = sumQty(cart)
 
@@ -28,14 +28,17 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
   const openPay = () => { setSheet(false); setPaying(true) }
 
   const move = async (id, dir) => {
+    const i = list.findIndex((x) => x.id === id)
+    const nb = list[dir === 'up' ? i - 1 : i + 1]
+    if (!nb) return
     setMoving(true)
     try {
-      await moveProduct(id, dir)
+      await moveProduct(id, dir, nb.id)
       setProducts((ps) => {
         const a = [...ps]
         const k = a.findIndex((x) => x.id === id)
-        const m = dir === 'up' ? k - 1 : k + 1
-        if (k < 0 || m < 0 || m >= a.length) return ps
+        const m = a.findIndex((x) => x.id === nb.id)
+        if (k < 0 || m < 0) return ps
         const t = a[k]; a[k] = a[m]; a[m] = t
         return a
       })
@@ -75,21 +78,18 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
   return (
     <div className="h-full flex flex-col">
       <div className="flex items-center gap-2 px-4 py-3 shrink-0">
-        {sort ? (
-          <div className="flex-1 min-w-0 text-stone-600">โหมดจัดเรียง แตะ ◀ ▶ เพื่อย้ายสินค้า</div>
-        ) : (
-          <div className="flex-1 min-w-0 flex gap-2 overflow-x-auto">
-            {cats.map((c) => (
-              <button key={c} onClick={() => setCat(c)}
-                className={'shrink-0 px-5 h-12 rounded-full text-lg font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
-            ))}
-          </div>
-        )}
+        <div className="flex-1 min-w-0 flex gap-2 overflow-x-auto">
+          {cats.map((c) => (
+            <button key={c} onClick={() => setCat(c)}
+              className={'shrink-0 px-5 h-12 rounded-full text-lg font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
+          ))}
+        </div>
         {!sort && <button onClick={toggleBig} className="shrink-0 px-3 h-12 rounded-full text-base border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>}
         <button onClick={() => setSort((s) => !s)} disabled={expired} className={'shrink-0 px-3 h-12 rounded-full text-base border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
+        {sort && <p className="pb-2 text-sm text-stone-600">โหมดจัดเรียง: แตะ ◀ ▶ เพื่อย้ายสินค้า (เรียงในหมวดที่เลือกอยู่)</p>}
         {list.length === 0 ? <Empty icon="📦" text="ยังไม่มีสินค้า ไปเพิ่มที่เมนู “สินค้า”" /> : (
           <div className={'grid gap-2 ' + (big ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7')}>
             {list.map((p, i) => {
