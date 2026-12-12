@@ -9,6 +9,8 @@ export default function Sell({ store, products, cart, setCart, expired, say, rel
   const [cat, setCat] = useState('ทั้งหมด')
   const [sheet, setSheet] = useState(false)
   const [paying, setPaying] = useState(false)
+  const [big, setBig] = useState(() => { try { return localStorage.getItem('pp_big') === '1' } catch { return false } })
+  const toggleBig = () => setBig((b) => { const v = !b; try { localStorage.setItem('pp_big', v ? '1' : '0') } catch {} return v })
   const cats = ['ทั้งหมด', ...store.categories.filter((c) => products.some((p) => p.category === c))]
   const list = cat === 'ทั้งหมด' ? products : products.filter((p) => p.category === cat)
   const total = sumTotal(cart)
@@ -48,22 +50,22 @@ export default function Sell({ store, products, cart, setCart, expired, say, rel
         {cats.map((c) => (
           <button key={c} onClick={() => setCat(c)}
             className={'shrink-0 px-5 h-12 rounded-full text-lg font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
-        ))}
+         ))}
+        <button onClick={toggleBig} className="shrink-0 ml-auto px-4 h-12 rounded-full text-base border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         {list.length === 0 ? <Empty icon="📦" text="ยังไม่มีสินค้า ไปเพิ่มที่เมนู “สินค้า”" /> : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div className={'grid gap-2 ' + (big ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7')}>
             {list.map((p) => {
               const n = cart.find((x) => x.i === p.id)?.q || 0
               return (
                 <button key={p.id} onClick={() => add(p)}
-                  className={'relative bg-white rounded-2xl p-4 flex flex-col items-center gap-1 shadow-sm border-2 active:scale-95 ' + (n ? 'border-emerald-500' : 'border-transparent')}>
+                 className={'relative bg-white rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 active:scale-95 ' + (big ? 'p-4 ' : 'p-2 ') + (n ? 'border-emerald-500' : 'border-transparent')}>
                   {n > 0 && <span className="absolute top-2 right-2 bg-emerald-600 text-white text-lg font-bold rounded-full min-w-9 h-9 px-2 flex items-center justify-center">{n}</span>}
-                  <span className="text-6xl leading-none py-2">{p.icon}</span>
-                  <span className="text-lg font-medium text-center leading-tight line-clamp-2">{p.name}</span>
-                  <span className="text-2xl font-bold text-emerald-700">{baht(p.price)}</span>
-                </button>
+                  <span className={(big ? 'text-6xl py-2 ' : 'text-4xl py-1 ') + 'leading-none'}>{p.icon}</span>
+                  <span className={(big ? 'text-lg ' : 'text-sm ') + 'font-medium text-center leading-tight line-clamp-2 break-words w-full'}>{p.name}</span>
+                  <span className={(big ? 'text-2xl ' : 'text-lg ') + 'font-bold text-emerald-700'}>{baht(p.price)}</span></button>
               )
             })}
           </div>
@@ -72,10 +74,10 @@ export default function Sell({ store, products, cart, setCart, expired, say, rel
 
       <div className="bg-white border-t-2 border-stone-200 p-3 flex gap-3 shrink-0">
         <button onClick={() => setSheet(true)} disabled={!count} className="flex-1 h-16 rounded-2xl border-2 border-stone-300 text-left px-4 disabled:opacity-50">
-          <div className="text-sm text-stone-500">🧺 ตะกร้า {count} ชิ้น (แตะเพื่อดู)</div>
-          <div className="text-2xl font-bold">{baht(total)}</div>
+      <div className="text-sm text-stone-500 whitespace-nowrap">🧺 {count} ชิ้น · แตะเพื่อดู</div>
+      <div className="text-2xl font-bold">{baht(total)}</div>
         </button>
-        <button onClick={openPay} disabled={!count || expired} className="h-16 px-6 rounded-2xl bg-emerald-600 text-white text-2xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
+       <button onClick={openPay} disabled={!count || expired} className="h-16 px-4 shrink-0 whitespace-nowrap rounded-2xl bg-emerald-600 text-white text-2xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
       </div>
 
       {sheet && (
