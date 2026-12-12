@@ -7,17 +7,17 @@ async function getStore(request, env) {
   return await env.DB.prepare('SELECT id FROM stores WHERE owner_id = ?1').bind(uid).first()
 }
 
-// ดูรายการสินค้า
+// ดูรายการสินค้า เรียงตามลำดับที่เจ้าของร้านจัด (ถ้ายังไม่มีลำดับใช้ id)
 export async function onRequestGet({ request, env }) {
   const store = await getStore(request, env)
   if (!store) return json({ error: 'unauthorized' }, 401)
   const { results } = await env.DB.prepare(
-    'SELECT id, name, price, category, icon FROM products WHERE store_id = ?1 ORDER BY id'
+    'SELECT id, name, price, category, icon FROM products WHERE store_id = ?1 ORDER BY COALESCE(sort_order, id), id'
   ).bind(store.id).all()
   return json({ products: results })
 }
 
-// เพิ่มสินค้า (price เป็นสตางค์ จำนวนเต็ม)
+// เพิ่มสินค้า (price เป็นสตางค์ จำนวนเต็ม) สินค้าใหม่ไปต่อท้ายสุด
 export async function onRequestPost({ request, env }) {
   const store = await getStore(request, env)
   if (!store) return json({ error: 'unauthorized' }, 401)
@@ -36,7 +36,8 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const r = await env.DB.prepare(
-      'INSERT INTO products (store_id, name, price, category, icon) VALUES (?1, ?2, ?3, ?4, ?5)'
+      'INSERT INTO products (store_id, name, price, category, icon, sort_order) ' +
+      'SELECT ?1, ?2, ?3, ?4, ?5, COALESCE(MAX(sort_order), 0) + 1 FROM products WHERE store_id = ?1'
     ).bind(store.id, name, price, category, icon).run()
     return json({ product: { id: r.meta.last_row_id, name, price, category, icon } }, 201)
   } catch (e) {
