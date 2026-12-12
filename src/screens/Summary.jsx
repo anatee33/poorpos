@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getSummary, voidSale, deleteStore, createRecovery, setPin as sendPin } from '../lib/api'
+import { getSummary, voidSale, deleteStore, createRecovery, setPin as sendPin, updateStore } from '../lib/api'
 import { baht } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
 import RecoveryCode from './RecoveryCode'
@@ -36,6 +36,12 @@ const REC_ERR = {
   unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
 }
 
+const NAME_ERR = {
+  bad_name: 'ชื่อร้านต้องยาว 1-60 ตัวอักษร',
+  no_store: 'ไม่พบร้านนี้แล้ว',
+  unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
+}
+
 const PIN_ERR = {
   bad_old_pin: 'PIN เดิมไม่ถูกต้อง',
   bad_pin_format: 'PIN ต้องเป็นตัวเลข 4-6 หลัก',
@@ -45,7 +51,7 @@ const PIN_ERR = {
   unauthorized: 'หมดเวลาล็อกอิน กรุณาเข้าสู่ระบบใหม่',
 }
 
-export default function Summary({ say }) {
+export default function Summary({ say, store, reload }) {
   const [week, setWeek] = useState([])
   const [top, setTop] = useState([])
   const [bills, setBills] = useState([])
@@ -64,6 +70,9 @@ export default function Summary({ say }) {
   const [recPin, setRecPin] = useState('')
   const [recBusy, setRecBusy] = useState(false)
   const [recCode, setRecCode] = useState('')
+  const [nameOpen, setNameOpen] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [nameBusy, setNameBusy] = useState(false)
   const today = bkk()
 
   const load = useCallback(async () => {
@@ -145,6 +154,20 @@ export default function Summary({ say }) {
     setRecBusy(false)
   }
 
+  const openName = () => { setNewName(store.name); setNameOpen(true) }
+  const doRename = async () => {
+    setNameBusy(true)
+    try {
+      await updateStore({ name: newName.trim() })
+      setNameOpen(false)
+      say('เปลี่ยนชื่อร้านแล้ว')
+      reload()
+    } catch (e) {
+      say(NAME_ERR[e.message] || 'เปลี่ยนชื่อร้านไม่สำเร็จ')
+    }
+    setNameBusy(false)
+  }
+
   // โชว์รหัสกู้คืนใหม่เต็มจอ (ครั้งเดียว) ทับหน้านี้จนกว่าจะกดไปต่อ
   if (recCode) {
     return (
@@ -194,7 +217,7 @@ export default function Summary({ say }) {
         </div>
 
         {top.length > 0 && (
-          <section className="bg-white rounded-3xl p-5 shadow-sm">
+        <section className="bg-white rounded-3xl p-5 shadow-sm">
             <h2 className="text-2xl font-bold mb-3">🔥 ขายดีวันนี้</h2>
             {top.map((t, i) => (
               <div key={t.name} className="flex items-center gap-3 py-2 text-lg">
@@ -247,6 +270,12 @@ export default function Summary({ say }) {
               )}
             </div>
           ))}
+        </section>
+
+                <section className="bg-white rounded-3xl p-5 shadow-sm">
+          <h2 className="text-2xl font-bold mb-2">✏️ ชื่อร้าน</h2>
+          <p className="text-stone-600 mb-3">ชื่อร้านที่แสดงมุมซ้ายบนของหน้าจอ</p>
+          <button onClick={openName} className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold">แก้ชื่อร้าน</button>
         </section>
 
         <section className="bg-white rounded-3xl p-5 shadow-sm">
@@ -317,6 +346,21 @@ export default function Summary({ say }) {
               onChange={(e) => setRecPin(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-3xl'} />
             <button onClick={doRecovery} disabled={!recPinOk || recBusy}
               className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">สร้างรหัสใหม่</button>
+          </div>
+        </Modal>
+      )}
+
+      {nameOpen && (
+        <Modal>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">แก้ชื่อร้าน</h2>
+              <button onClick={() => setNameOpen(false)} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+            </div>
+            <p className="text-stone-600">พิมพ์ชื่อร้านใหม่ (ไม่เกิน 60 ตัวอักษร)</p>
+            <input placeholder="ชื่อร้านใหม่" maxLength={60} value={newName} onChange={(e) => setNewName(e.target.value)} className={inputCls} />
+            <button onClick={doRename} disabled={!newName.trim() || newName.trim() === store.name || nameBusy}
+              className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึกชื่อร้าน</button>
           </div>
         </Modal>
       )}
