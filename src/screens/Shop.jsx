@@ -77,7 +77,7 @@ export default function Shop({ store, reload }) {
       <main className="flex-1 overflow-hidden">
         {tab === 'sell' && <Sell store={store} products={products} cart={cart} setCart={setCart} expired={expired} say={say} reload={reload} onQueued={countPending} />}
                 {tab === 'summary' && <Summary store={store} expired={expired} say={say} reload={reload} />}
-        {tab === 'products' && <Products store={store} products={products} setProducts={setProducts} expired={expired} say={say} />}
+                {tab === 'products' && <Products store={store} products={products} setProducts={setProducts} expired={expired} say={say} reload={reload} />}      
       </main>
       <nav className="bg-white border-t-2 border-stone-200 grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
         {tabs.map(([k, icon, label]) => (

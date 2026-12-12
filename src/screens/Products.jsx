@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addProduct, deleteProduct, updateProduct } from '../lib/api'
+import { addProduct, deleteProduct, updateProduct, addCategory, renameCategory, deleteCategory } from '../lib/api'
 import { baht, toSatang } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
 
@@ -8,7 +8,15 @@ const ICONS = [
   '🧊','🧋','🍵','🧃','🍹','🥐','🍰','🍕','🍔','🍟','🍗','🍎','🍌','🥗','🍱','🧴','🧼','🛒','🎁','⭐',
 ]
 
-export default function Products({ store, products, setProducts, expired, say }) {
+const CAT_ERR = {
+  duplicate: 'มีหมวดนี้อยู่แล้ว',
+  too_many: 'มีหมวดได้สูงสุด 12 หมวด',
+  bad_name: 'ชื่อหมวดต้องยาว 1–30 ตัวอักษร',
+  category_not_empty: 'ยังมีสินค้าในหมวดนี้ ย้ายสินค้าออกก่อน',
+  last_category: 'ต้องเหลืออย่างน้อย 1 หมวด',
+}
+
+export default function Products({ store, products, setProducts, expired, say, reload }) {
   const [name, setName] = useState('')
   const [price, setPrice] = useState('')
   const [category, setCategory] = useState(store.categories[0])
@@ -20,8 +28,15 @@ export default function Products({ store, products, setProducts, expired, say })
   const [eIcon, setEIcon] = useState('')
   const [eCat, setECat] = useState('')
   const [eBusy, setEBusy] = useState(false)
+  const [catName, setCatName] = useState('')
+  const [catBusy, setCatBusy] = useState(false)
+  const [renaming, setRenaming] = useState(null)
+  const [rName, setRName] = useState('')
+  const cat = store.categories.includes(category) ? category : store.categories[0]
   const editOk = eName.trim() && Number(ePrice) > 0 && !expired
   const valid = name.trim() && Number(price) > 0 && !expired
+  const catOk = catName.trim().length > 0 && !expired && !catBusy
+  const renameOk = rName.trim().length > 0 && rName.trim() !== renaming && !expired && !catBusy
 
   const add = async () => {
     setBusy(true)
@@ -29,7 +44,7 @@ export default function Products({ store, products, setProducts, expired, say })
       const data = await addProduct({
         name: name.trim(),
         price: Math.round(toSatang(price)),
-        category,
+        category: cat,
         icon,
       })
       setProducts((p) => [...p, data])
@@ -67,6 +82,46 @@ export default function Products({ store, products, setProducts, expired, say })
     setEBusy(false)
   }
 
+  const addCat = async () => {
+    setCatBusy(true)
+    try {
+      await addCategory(catName.trim())
+      await reload()
+      say('✅ เพิ่มหมวด “' + catName.trim() + '” แล้ว')
+      setCatName('')
+    } catch (e) {
+      say(CAT_ERR[e.message] || 'เพิ่มหมวดไม่สำเร็จ: ' + e.message)
+    }
+    setCatBusy(false)
+  }
+
+  const openRename = (c) => { setRenaming(c); setRName(c) }
+  const doRename = async () => {
+    setCatBusy(true)
+    try {
+      const to = rName.trim()
+      await renameCategory(renaming, to)
+      setProducts((ps) => ps.map((x) => (x.category === renaming ? { ...x, category: to } : x)))
+      await reload()
+      setRenaming(null)
+      say('✅ เปลี่ยนชื่อหมวดเป็น “' + to + '” แล้ว')
+    } catch (e) {
+      say(CAT_ERR[e.message] || 'เปลี่ยนชื่อไม่สำเร็จ: ' + e.message)
+    }
+    setCatBusy(false)
+  }
+
+  const removeCat = async (c) => {
+    if (!window.confirm('ลบหมวด “' + c + '” ใช่ไหม?')) return
+    try {
+      await deleteCategory(c)
+      await reload()
+      say('ลบหมวด “' + c + '” แล้ว')
+    } catch (e) {
+      say(CAT_ERR[e.message] || 'ลบหมวดไม่สำเร็จ: ' + e.message)
+    }
+  }
+
   return (
     <div className="h-full overflow-y-auto">
       {editing && (
@@ -98,6 +153,20 @@ export default function Products({ store, products, setProducts, expired, say })
         </Modal>
       )}
 
+      {renaming && (
+        <Modal>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">เปลี่ยนชื่อหมวด</h2>
+              <button onClick={() => setRenaming(null)} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+            </div>
+            <input value={rName} maxLength={30} onChange={(e) => setRName(e.target.value)} className={inputCls} />
+            <button onClick={doRename} disabled={!renameOk}
+              className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึก</button>
+          </div>
+        </Modal>
+      )}
+
       <div className="max-w-3xl mx-auto p-4 space-y-6">
         <section className="bg-white rounded-3xl p-5 shadow-sm space-y-4">
           <h2 className="text-2xl font-bold">➕ เพิ่มสินค้าใหม่</h2>
@@ -110,7 +179,7 @@ export default function Products({ store, products, setProducts, expired, say })
           <div className="flex flex-wrap gap-2">
             {store.categories.map((c) => (
               <button key={c} onClick={() => setCategory(c)}
-                className={'h-12 px-5 rounded-full text-lg border-2 ' + (category === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-300')}>{c}</button>
+                className={'h-12 px-5 rounded-full text-lg border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-300')}>{c}</button>
             ))}
           </div>
           <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
@@ -122,6 +191,25 @@ export default function Products({ store, products, setProducts, expired, say })
           <button onClick={add} disabled={!valid || busy} className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold active:scale-95 disabled:bg-stone-300">
             {valid ? 'เพิ่ม ' + icon + ' ' + name + ' ' + baht(toSatang(price)) : 'กรอกชื่อและราคาก่อนนะ'}
           </button>
+        </section>
+
+        <section className="bg-white rounded-3xl p-5 shadow-sm space-y-3">
+          <h2 className="text-2xl font-bold">🗂️ หมวดหมู่ ({store.categories.length}/12)</h2>
+          {store.categories.map((c) => {
+            const n = products.filter((p) => p.category === c).length
+            return (
+              <div key={c} className="flex items-center gap-2">
+                <div className="flex-1 min-w-0"><div className="text-xl font-medium truncate">{c}</div><div className="text-stone-500 text-sm">{n} รายการ</div></div>
+                <button onClick={() => openRename(c)} disabled={expired} className="h-12 px-3 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">✏️ ชื่อ</button>
+                <button onClick={() => removeCat(c)} disabled={expired || n > 0 || store.categories.length <= 1} className="h-12 px-4 rounded-xl bg-rose-50 text-rose-600 text-lg disabled:opacity-40">🗑️ ลบ</button>
+              </div>
+            )
+          })}
+          <p className="text-sm text-stone-500">ลบได้เฉพาะหมวดที่ไม่มีสินค้า และต้องเหลืออย่างน้อย 1 หมวด</p>
+          <div className="flex gap-2">
+            <input value={catName} maxLength={30} onChange={(e) => setCatName(e.target.value)} placeholder="ชื่อหมวดใหม่ เช่น ขนม" className={inputCls + ' flex-1 min-w-0'} />
+            <button onClick={addCat} disabled={!catOk} className="h-14 px-5 rounded-xl bg-emerald-600 text-white text-lg font-bold disabled:bg-stone-300">➕ เพิ่ม</button>
+          </div>
         </section>
 
         <section className="space-y-2">
