@@ -4,7 +4,7 @@ const PROS = [
   { i: '🌐', t: 'ไม่ต้องติดตั้ง' },
   { i: '👆', t: 'ขายง่าย ใช้ง่าย คิดเงินทอนอัตโนมัติ' },
   { i: '💵', t: 'มีระบบรับเงินสด และ QR พร้อมเพย์' },
-  { i: '📊', t: 'ดูยอดขายและสรุปบิลรายวัน ย้อนหลัง 7\u00a0วัน' },
+  { i: '📊', t: 'ดูยอดขายรายวันในแอป ย้อนหลัง 7\u00a0วัน' },
   { i: '📱', t: 'ล็อกอินได้หลายเครื่อง ดูยอดขายได้ทุกที่' },
   { i: '🏷️', t: 'เพิ่มสินค้าได้เองทุกชนิด เหมาะกับร้านค้าหลากหลายประเภท' },
   { i: '📥', t: 'ดาวน์โหลดบิลเป็นไฟล์ Excel เก็บไว้เองได้' },
@@ -13,7 +13,7 @@ const PROS = [
 
 const CONS = [
   { i: '🔑', t: 'ล็อกอินได้เฉพาะอีเมล Google เท่านั้น' },
-  { i: '🕒', t: 'ดูรายละเอียดบิลย้อนหลังได้ 35\u00a0วัน' },
+  { i: '🕒', t: 'เก็บรายละเอียดบิล 35\u00a0วัน (ดาวน์โหลดเก็บไว้เองได้)' },
   { i: '🧾', t: 'รองรับสูงสุด 320 บิลต่อวัน' },
   { i: '📦', t: 'ไม่มีระบบสต็อกสินค้า' },
   { i: '🖨️', t: 'ไม่รองรับการเชื่อมต่อเครื่องพิมพ์ใบเสร็จ' },
@@ -26,7 +26,7 @@ export default function Login() {
     <div className="min-h-dvh bg-amber-50 text-stone-800">
       <header className="bg-amber-50">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <span className="text-xl font-bold text-stone-800">🛒 Poor <span className="text-emerald-600">POS</span></span>
+                    <span className="flex items-center gap-2 text-xl font-bold text-stone-800"><img src="/logo.svg" alt="Poor POS" className="h-9 w-9" />Poor <span className="text-emerald-600">POS</span></span>
           <button onClick={loginWithGoogle} className="rounded-full border-2 border-emerald-700 bg-emerald-200 px-4 py-1.5 font-bold text-emerald-900">เข้าสู่ระบบ</button>
         </div>
       </header>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 130 630 630">
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="100" y="130" width="630" height="630">
+      <rect x="100" y="130" width="630" height="630" fill="#fff"/>
+      <path d="M455 418L653 209" fill="none" stroke="#000" stroke-width="80" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g fill="none" stroke="#11694f" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
+    <g mask="url(#cut)">
+      <path d="M140 228H224L294 510H606Q620 510 624 494L671 320H612"/>
+    </g>
+    <path d="M296 510H282Q262 510 262 559Q262 608 290 608H622"/>
+  </g>
+  <circle cx="330" cy="690" r="42" fill="#11694f"/>
+  <circle cx="570" cy="690" r="42" fill="#11694f"/>
+  <path d="M367 333L455 418L653 209" fill="none" stroke="#e3aa2c" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
