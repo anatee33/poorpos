@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addProduct, deleteProduct, updateProduct, addCategory, renameCategory, deleteCategory } from '../lib/api'
+import { addProduct, deleteProduct, updateProduct, addCategory, renameCategory, deleteCategory, moveProduct } from '../lib/api'
 import { baht, toSatang } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
 
@@ -32,6 +32,7 @@ export default function Products({ store, products, setProducts, expired, say, r
   const [catBusy, setCatBusy] = useState(false)
   const [renaming, setRenaming] = useState(null)
   const [rName, setRName] = useState('')
+  const [moving, setMoving] = useState(false)
   const cat = store.categories.includes(category) ? category : store.categories[0]
   const editOk = eName.trim() && Number(ePrice) > 0 && !expired
   const valid = name.trim() && Number(price) > 0 && !expired
@@ -65,6 +66,24 @@ export default function Products({ store, products, setProducts, expired, say, r
     } catch (e) {
       say('ลบไม่สำเร็จ: ' + e.message)
     }
+  }
+
+  const move = async (id, dir) => {
+    setMoving(true)
+    try {
+      await moveProduct(id, dir)
+      setProducts((ps) => {
+        const a = [...ps]
+        const k = a.findIndex((x) => x.id === id)
+        const m = dir === 'up' ? k - 1 : k + 1
+        if (k < 0 || m < 0 || m >= a.length) return ps
+        const t = a[k]; a[k] = a[m]; a[m] = t
+        return a
+      })
+    } catch (e) {
+      say('ย้ายไม่สำเร็จ: ' + e.message)
+    }
+    setMoving(false)
   }
 
   const openEdit = (p) => { setEditing(p); setEName(p.name); setEPrice(String(p.price / 100)); setEIcon(p.icon); setECat(p.category || '') }
@@ -214,14 +233,21 @@ export default function Products({ store, products, setProducts, expired, say, r
 
         <section className="space-y-2">
           <h2 className="text-2xl font-bold px-1">📦 สินค้าในร้าน ({products.length})</h2>
+          <p className="text-sm text-stone-500 px-1">กด ▲ ▼ เพื่อเรียงลำดับ ลำดับนี้ใช้แสดงในหน้าขายของด้วย</p>
           {products.length === 0 && <Empty icon="📦" text="ยังไม่มีสินค้า" />}
-          {products.map((p) => (
-            <div key={p.id} className="bg-white rounded-2xl p-3 flex items-center gap-3 shadow-sm">
-              <span className="text-4xl">{p.icon}</span>
-              <div className="flex-1 min-w-0"><div className="text-xl font-medium truncate">{p.name}</div><div className="text-stone-500">{p.category}</div></div>
-              <span className="text-xl font-bold text-emerald-700">{baht(p.price)}</span>
-              <button onClick={() => openEdit(p)} disabled={expired} className="h-12 px-3 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">✏️ แก้</button>
-              <button onClick={() => remove(p)} disabled={expired} className="h-12 px-4 rounded-xl bg-rose-50 text-rose-600 text-lg disabled:opacity-40">🗑️ ลบ</button>
+          {products.map((p, i) => (
+            <div key={p.id} className="bg-white rounded-2xl p-3 shadow-sm space-y-2">
+              <div className="flex items-center gap-3">
+                <span className="text-4xl">{p.icon}</span>
+                <div className="flex-1 min-w-0"><div className="text-xl font-medium truncate">{p.name}</div><div className="text-stone-500">{p.category}</div></div>
+                <span className="text-xl font-bold text-emerald-700">{baht(p.price)}</span>
+              </div>
+              <div className="flex gap-2 justify-end">
+                <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className="h-12 w-12 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">▲</button>
+                <button onClick={() => move(p.id, 'down')} disabled={expired || moving || i === products.length - 1} className="h-12 w-12 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">▼</button>
+                <button onClick={() => openEdit(p)} disabled={expired} className="h-12 px-3 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">✏️ แก้</button>
+                <button onClick={() => remove(p)} disabled={expired} className="h-12 px-4 rounded-xl bg-rose-50 text-rose-600 text-lg disabled:opacity-40">🗑️ ลบ</button>
+              </div>
             </div>
           ))}
         </section>
