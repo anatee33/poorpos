@@ -265,13 +265,13 @@ export default function Products({ store, products, setProducts, expired, say, r
             <div key={p.id} id={'prod-' + p.id} onClick={sort ? () => setHot(p.id) : undefined} className={'rounded-2xl p-3 shadow-sm flex items-center gap-3 border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300' : sort ? 'bg-white border-dashed border-emerald-300' : 'bg-white border-transparent')}>
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <span className="text-4xl">{p.icon}</span>
-                <div className="flex-1 min-w-0"><div className="text-xl font-medium truncate">{p.name}</div><div className="text-stone-500 truncate">{p.category} · <b className="text-emerald-700">{baht(p.price)}</b></div></div>
+                <div className="flex-1 min-w-0"><div className="text-xl font-medium leading-tight line-clamp-2 break-words">{p.name}</div><div className="text-stone-500 flex gap-1"><span className="truncate">{p.category}</span><span>·</span><b className="text-emerald-700 shrink-0">{baht(p.price)}</b></div></div>
                               </div>
               <div className="flex gap-2 shrink-0">
                 {sort ? (
                   <>
-                    <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className="h-12 w-14 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
-                    <button onClick={() => move(p.id, 'down')} disabled={expired || moving || i === products.length - 1} className="h-12 w-14 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 9l7 9 7-9z" /></svg></button>
+                    <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className="h-12 w-12 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
+                    <button onClick={() => move(p.id, 'down')} disabled={expired || moving || i === products.length - 1} className="h-12 w-12 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 9l7 9 7-9z" /></svg></button>
                   </>
                 ) : (
                   <>
