@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { postSale, moveProduct } from '../lib/api'
 import { baht, sumTotal, sumQty } from '../lib/money'
-import { Empty } from './ui'
+import { Empty, Modal } from './ui'
 import PayModal from './PayModal'
 import { queue, isNet } from '../lib/queue'
 
@@ -11,6 +11,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
   const [paying, setPaying] = useState(false)
   const [sort, setSort] = useState(false)
   const [moving, setMoving] = useState(false)
+  const [clearAsk, setClearAsk] = useState(false)
   const [dOpen, setDOpen] = useState(false)
   const [dMode, setDMode] = useState('pct')
   const [dVal, setDVal] = useState('')
@@ -139,7 +140,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
             <div className="flex items-center justify-between px-4 py-3 border-b-2 border-stone-100">
               <h2 className="text-2xl font-bold">🧺 ตะกร้า</h2>
               <div className="flex gap-2">
-                <button onClick={() => { if (window.confirm('ล้างตะกร้าทั้งหมดใช่ไหม?')) { setCart([]); setSheet(false) } }} className="h-11 px-4 rounded-xl text-rose-600 bg-rose-50 text-lg">ล้าง</button>
+              <button onClick={() => setClearAsk(true)} className="h-11 px-4 rounded-xl text-rose-600 bg-rose-50 text-lg">ล้าง</button>
                 <button onClick={() => setSheet(false)} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
               </div>
             </div>
@@ -191,6 +192,16 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
             </div>
           </div>
         </div>
+      )}
+      {clearAsk && (
+        <Modal>
+          <div className="space-y-4">
+            <h2 className="text-2xl font-bold">ล้างตะกร้า?</h2>
+            <p className="text-lg text-stone-600">สินค้าในตะกร้าทั้งหมดจะถูกเอาออก</p>
+            <button onClick={() => { setCart([]); setSheet(false); setClearAsk(false) }} className="w-full h-16 rounded-2xl bg-rose-600 text-white text-2xl font-bold">ล้างตะกร้า</button>
+            <button onClick={() => setClearAsk(false)} className="w-full h-14 rounded-2xl bg-stone-100 text-stone-700 text-xl font-bold">ยกเลิก</button>
+          </div>
+        </Modal>
       )}
 
       {paying && <PayModal store={store} total={total} onClose={() => setPaying(false)} onConfirm={save} reload={reload} say={say} />}
