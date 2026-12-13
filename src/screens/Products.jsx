@@ -259,7 +259,7 @@ export default function Products({ store, products, setProducts, expired, say, r
             <h2 className="text-2xl font-bold">📦 สินค้าในร้าน ({products.length})</h2>
             <button onClick={() => { setSort((s) => !s); setHot(null) }} disabled={expired} className={'shrink-0 px-4 h-10 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
           </div>
-          <p className="text-sm text-stone-500 px-1">{sort ? 'แตะการ์ดเพื่อเลือก แล้วกด ▲ ▼ เพื่อย้าย ลำดับนี้ใช้แสดงในหน้าขายของด้วย' : 'กด ↕️ เรียง เพื่อจัดลำดับสินค้า'}</p>
+          <p className="text-sm text-stone-500 px-1">{sort ? 'แตะการ์ดเพื่อเลือก แล้วกดปุ่มลูกศรเพื่อย้าย ลำดับนี้ใช้แสดงในหน้าขายของด้วย' : 'กด ↕️ เรียง เพื่อจัดลำดับสินค้า'}</p>
           {products.length === 0 && <Empty icon="📦" text="ยังไม่มีสินค้า" />}
           {products.map((p, i) => (
             <div key={p.id} id={'prod-' + p.id} onClick={sort ? () => setHot(p.id) : undefined} className={'rounded-2xl p-3 shadow-sm space-y-2 border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300' : sort ? 'bg-white border-dashed border-emerald-300' : 'bg-white border-transparent')}>
@@ -271,8 +271,8 @@ export default function Products({ store, products, setProducts, expired, say, r
               <div className="flex gap-2 justify-end">
                 {sort ? (
                   <>
-                    <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className="h-12 w-12 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">▲</button>
-                    <button onClick={() => move(p.id, 'down')} disabled={expired || moving || i === products.length - 1} className="h-12 w-12 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">▼</button>
+                    <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className="h-12 w-14 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
+                    <button onClick={() => move(p.id, 'down')} disabled={expired || moving || i === products.length - 1} className="h-12 w-14 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 9l7 9 7-9z" /></svg></button>
                   </>
                 ) : (
                   <>
