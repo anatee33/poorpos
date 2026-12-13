@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createStore } from '../lib/api'
+import { createStore, logout } from '../lib/api'
 import { inputCls, bigBtn } from './ui'
 import RecoveryCode from './RecoveryCode'
 
@@ -77,6 +77,11 @@ export default function Setup({ onDone }) {
     } finally { setBusy(false) }
   }
 
+  const signOut = async () => {
+    try { await logout() } catch {}
+    window.location.reload()
+  }
+
   if (code) return <RecoveryCode code={code} onDone={onDone} title="ร้านสร้างเสร็จแล้ว จดรหัสกู้คืนก่อนเริ่มใช้" />
 
   return (
@@ -92,6 +97,7 @@ export default function Setup({ onDone }) {
           {busy ? 'กำลังสร้าง…' : 'สร้างร้าน'}
         </button>
         {msg && <p className="text-rose-600">{msg}</p>}
+        <button onClick={signOut} className="w-full text-center text-sm text-stone-500 underline">ออกจากระบบ / ใช้บัญชี Google อื่น</button>
       </div>
     </div>
   )
