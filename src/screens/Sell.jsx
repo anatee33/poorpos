@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { postSale, moveProduct } from '../lib/api'
 import { baht, sumTotal, sumQty } from '../lib/money'
 import { Empty } from './ui'
@@ -11,12 +11,20 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
   const [paying, setPaying] = useState(false)
   const [sort, setSort] = useState(false)
   const [moving, setMoving] = useState(false)
+  const [dOpen, setDOpen] = useState(false)
+  const [dMode, setDMode] = useState('pct')
+  const [dVal, setDVal] = useState('')
   const [big, setBig] = useState(() => { try { return localStorage.getItem('pp_big') === '1' } catch { return false } })
   const toggleBig = () => setBig((b) => { const v = !b; try { localStorage.setItem('pp_big', v ? '1' : '0') } catch {} return v })
   const cats = ['ทั้งหมด', ...store.categories.filter((c) => products.some((p) => p.category === c))]
   const list = cat === 'ทั้งหมด' ? products : products.filter((p) => p.category === cat)
-  const total = sumTotal(cart)
+  const gross = sumTotal(cart)
+  const dNum = parseFloat(dVal)
+  const dRaw = !(dNum > 0) ? 0 : dMode === 'pct' ? Math.round((gross * Math.min(dNum, 100)) / 100) : Math.round(dNum * 100)
+  const discount = Math.min(dRaw, gross)
+  const total = gross - discount
   const count = sumQty(cart)
+  useEffect(() => { if (cart.length === 0) { setDVal(''); setDOpen(false) } }, [cart.length])
 
   const add = (p) => {
     navigator.vibrate?.(20)
@@ -58,7 +66,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
 
   const save = async (received, pay = 0) => {
     const sale = {
-      id: crypto.randomUUID(), created_at: Date.now(), total, received: Math.round(received), pay,
+      id: crypto.randomUUID(), created_at: Date.now(), total, discount, received: Math.round(received), pay,
       items: cart.map(({ i, n, p, q }) => ({ i, n, p, q })),
     }
     try {
@@ -150,6 +158,34 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
               ))}
             </div>
             <div className="p-4 border-t-2 border-stone-100 space-y-3">
+              {dOpen ? (
+                <div className="rounded-2xl bg-stone-50 p-3 space-y-2">
+                  <div className="flex gap-2">
+                    <button onClick={() => { setDMode('pct'); setDVal('') }} className={'flex-1 h-11 rounded-xl border-2 text-lg font-medium ' + (dMode === 'pct' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>% เปอร์เซ็นต์</button>
+                    <button onClick={() => { setDMode('baht'); setDVal('') }} className={'flex-1 h-11 rounded-xl border-2 text-lg font-medium ' + (dMode === 'baht' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>฿ บาท</button>
+                  </div>
+                  {dMode === 'pct' && (
+                    <div className="flex gap-2">
+                      {[5, 10, 15, 20].map((n) => (
+                        <button key={n} onClick={() => setDVal(String(n))} className="flex-1 h-11 rounded-xl bg-white border-2 border-stone-200 text-lg font-medium">{n}%</button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex gap-2 items-center">
+                    <input value={dVal} onChange={(e) => setDVal(e.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder={dMode === 'pct' ? 'ลดกี่ %' : 'ลดกี่บาท'} className="flex-1 min-w-0 h-12 rounded-xl border-2 border-stone-200 px-3 text-lg" />
+                    <button onClick={() => { setDVal(''); setDOpen(false) }} className="h-12 px-3 rounded-xl text-rose-600 bg-rose-50 text-lg">ไม่ลด</button>
+                    <button onClick={() => setDOpen(false)} className="h-12 px-3 rounded-xl bg-emerald-600 text-white text-lg">ตกลง</button>
+                  </div>
+                </div>
+              ) : (
+                <button onClick={() => setDOpen(true)} className="text-emerald-700 underline text-lg">{discount > 0 ? '✎ แก้ส่วนลด' : '+ ส่วนลด'}</button>
+              )}
+              {discount > 0 && (
+                <div className="text-stone-600 space-y-1">
+                  <div className="flex justify-between"><span>ยอดก่อนลด</span><span>{baht(gross)}</span></div>
+                  <div className="flex justify-between text-rose-600"><span>ส่วนลด{dMode === 'pct' ? ' ' + Math.min(dNum, 100) + '%' : ''}</span><span>−{baht(discount)}</span></div>
+                </div>
+              )}
               <div className="flex justify-between items-end"><span className="text-xl text-stone-500">รวมทั้งหมด</span><span className="text-4xl font-bold text-emerald-700">{baht(total)}</span></div>
               <button onClick={openPay} disabled={!count || expired} className="w-full h-20 rounded-2xl bg-emerald-600 text-white text-3xl font-bold disabled:bg-stone-300">💵 ชำระเงิน</button>
             </div>
