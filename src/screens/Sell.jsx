@@ -110,8 +110,8 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
                   <div key={p.id} id={'sort-' + p.id} onClick={() => setHot(p.id)} className={'rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300 ' : 'bg-white border-dashed border-emerald-300 ') + (big ? 'p-4' : 'p-2')}>
                     {face(p)}
                     <div className="flex gap-2 mt-auto pt-1 w-full">
-                      <button onClick={() => move(p.id, 'up')} disabled={moving || i === 0} className="flex-1 h-11 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M15 5l-9 7 9 7z" /></svg></button>
-                      <button onClick={() => move(p.id, 'down')} disabled={moving || i === list.length - 1} className="flex-1 h-11 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M9 5l9 7-9 7z" /></svg></button>
+                      <button onClick={() => move(p.id, 'up')} disabled={moving || i === 0} className={'flex-1 h-11 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (i === 0 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M15 5l-9 7 9 7z" /></svg></button>
+                      <button onClick={() => move(p.id, 'down')} disabled={moving || i === list.length - 1} className={'flex-1 h-11 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (i === list.length - 1 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M9 5l9 7-9 7z" /></svg></button>
                     </div>
                   </div>
                 )

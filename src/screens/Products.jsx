@@ -270,8 +270,8 @@ export default function Products({ store, products, setProducts, expired, say, r
               <div className="flex gap-2 shrink-0">
                 {sort ? (
                   <>
-                    <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className="h-12 w-12 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
-                    <button onClick={() => move(p.id, 'down')} disabled={expired || moving || i === products.length - 1} className="h-12 w-12 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 9l7 9 7-9z" /></svg></button>
+                    <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className={'h-12 w-12 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (expired || i === 0 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
+                    <button onClick={() => move(p.id, 'down')} disabled={expired || moving || i === products.length - 1} className={'h-12 w-12 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (expired || i === products.length - 1 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 9l7 9 7-9z" /></svg></button>
                   </>
                 ) : (
                   <>
