@@ -24,14 +24,14 @@ export async function onRequestGet({ request, env }) {
   const now = Date.now()
   try {
     const { results } = await env.DB.prepare(
-      `SELECT id, created_at, items, total, pay, voided_at
+      `SELECT id, created_at, items, total, discount, pay, voided_at
        FROM sales2
        WHERE store_id = ?1 AND created_at >= ?2
        ORDER BY created_at
        LIMIT ?3`
     ).bind(store.id, now - KEEP_DAYS * DAY, MAX_ROWS).all()
 
-    const lines = [['วันที่เวลา', 'เลขบิล', 'รายการ', 'ยอดรวม(บาท)', 'วิธีจ่าย', 'สถานะ'].map(cell).join(',')]
+      const lines = [['วันที่เวลา', 'เลขบิล', 'รายการ', 'ยอดสุทธิ(บาท)', 'ส่วนลด(บาท)', 'วิธีจ่าย', 'สถานะ'].map(cell).join(',')]
     for (const b of results) {
       let names = ''
       try {
@@ -43,6 +43,7 @@ export async function onRequestGet({ request, env }) {
           b.id,
           names,
           baht(b.total),
+          baht(b.discount || 0),
           b.pay === 1 ? 'QR' : 'เงินสด',
           b.voided_at ? 'ยกเลิก' : 'ปกติ',
         ]
