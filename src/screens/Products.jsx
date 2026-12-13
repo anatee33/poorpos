@@ -34,6 +34,7 @@ export default function Products({ store, products, setProducts, expired, say, r
   const [rName, setRName] = useState('')
   const [moving, setMoving] = useState(false)
   const [delAsk, setDelAsk] = useState(null)
+  const [hot, setHot] = useState(null)
   const cat = store.categories.includes(category) ? category : store.categories[0]
   const editOk = eName.trim() && Number(ePrice) > 0 && !expired
   const valid = name.trim() && Number(price) > 0 && !expired
@@ -71,6 +72,7 @@ export default function Products({ store, products, setProducts, expired, say, r
 
   const move = async (id, dir) => {
     setMoving(true)
+    setHot(id)
     try {
       await moveProduct(id, dir)
       setProducts((ps) => {
@@ -81,6 +83,7 @@ export default function Products({ store, products, setProducts, expired, say, r
         const t = a[k]; a[k] = a[m]; a[m] = t
         return a
       })
+      setTimeout(() => document.getElementById('prod-' + id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150)
     } catch (e) {
       say('ย้ายไม่สำเร็จ: ' + e.message)
     }
@@ -255,7 +258,7 @@ export default function Products({ store, products, setProducts, expired, say, r
           <p className="text-sm text-stone-500 px-1">กด ▲ ▼ เพื่อเรียงลำดับ ลำดับนี้ใช้แสดงในหน้าขายของด้วย</p>
           {products.length === 0 && <Empty icon="📦" text="ยังไม่มีสินค้า" />}
           {products.map((p, i) => (
-            <div key={p.id} className="bg-white rounded-2xl p-3 shadow-sm space-y-2">
+            <div key={p.id} id={'prod-' + p.id} onClick={() => setHot(p.id)} className={'rounded-2xl p-3 shadow-sm space-y-2 border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300' : 'bg-white border-transparent')}>
               <div className="flex items-center gap-3">
                 <span className="text-4xl">{p.icon}</span>
                 <div className="flex-1 min-w-0"><div className="text-xl font-medium truncate">{p.name}</div><div className="text-stone-500">{p.category}</div></div>
