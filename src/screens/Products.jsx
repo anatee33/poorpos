@@ -33,6 +33,7 @@ export default function Products({ store, products, setProducts, expired, say, r
   const [renaming, setRenaming] = useState(null)
   const [rName, setRName] = useState('')
   const [moving, setMoving] = useState(false)
+  const [delAsk, setDelAsk] = useState(null)
   const cat = store.categories.includes(category) ? category : store.categories[0]
   const editOk = eName.trim() && Number(ePrice) > 0 && !expired
   const valid = name.trim() && Number(price) > 0 && !expired
@@ -58,8 +59,8 @@ export default function Products({ store, products, setProducts, expired, say, r
     }
   }
 
-  const remove = async (p) => {
-    if (!window.confirm('ลบ “' + p.name + '” ออกจากร้านใช่ไหม?')) return
+    const remove = (p) => setDelAsk({ kind: 'product', p })
+  const doRemove = async (p) => {
     try {
       await deleteProduct(p.id)
       setProducts((ps) => ps.filter((x) => x.id !== p.id))
@@ -130,8 +131,8 @@ export default function Products({ store, products, setProducts, expired, say, r
     setCatBusy(false)
   }
 
-  const removeCat = async (c) => {
-    if (!window.confirm('ลบหมวด “' + c + '” ใช่ไหม?')) return
+    const removeCat = (c) => setDelAsk({ kind: 'cat', c })
+  const doRemoveCat = async (c) => {
     try {
       await deleteCategory(c)
       await reload()
@@ -141,6 +142,12 @@ export default function Products({ store, products, setProducts, expired, say, r
     }
   }
 
+  const confirmDel = async () => {
+    const d = delAsk
+    setDelAsk(null)
+    if (d.kind === 'product') await doRemove(d.p)
+    else await doRemoveCat(d.c)
+  }
   return (
     <div className="h-full overflow-y-auto">
       {editing && (
@@ -186,6 +193,18 @@ export default function Products({ store, products, setProducts, expired, say, r
         </Modal>
       )}
 
+      {delAsk && (
+        <Modal>
+          <div className="space-y-4">
+            <h2 className="text-2xl font-bold">{delAsk.kind === 'product' ? 'ลบสินค้า?' : 'ลบหมวด?'}</h2>
+            <p className="text-lg text-stone-600">
+              {delAsk.kind === 'product' ? 'ลบ “' + delAsk.p.name + '” ออกจากร้านใช่ไหม?' : 'ลบหมวด “' + delAsk.c + '” ใช่ไหม?'}
+            </p>
+            <button onClick={confirmDel} className="w-full h-16 rounded-2xl bg-rose-600 text-white text-2xl font-bold">ลบ</button>
+            <button onClick={() => setDelAsk(null)} className="w-full h-14 rounded-2xl bg-stone-100 text-stone-700 text-xl font-bold">ยกเลิก</button>
+          </div>
+        </Modal>
+      )}
       <div className="max-w-3xl mx-auto p-4 space-y-6">
         <section className="bg-white rounded-3xl p-5 shadow-sm space-y-4">
           <h2 className="text-2xl font-bold">➕ เพิ่มสินค้าใหม่</h2>
