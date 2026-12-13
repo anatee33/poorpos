@@ -107,7 +107,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
             {list.map((p, i) => {
               if (sort) {
                 return (
-                  <div key={p.id} id={'sort-' + p.id} className={'rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300 ' : 'bg-white border-dashed border-emerald-300 ') + (big ? 'p-4' : 'p-2')}>
+                  <div key={p.id} id={'sort-' + p.id} onClick={() => setHot(p.id)} className={'rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300 ' : 'bg-white border-dashed border-emerald-300 ') + (big ? 'p-4' : 'p-2')}>
                     {face(p)}
                     <div className="flex gap-2 mt-1">
                       <button onClick={() => move(p.id, 'up')} disabled={moving || i === 0} className="h-10 w-12 rounded-lg bg-stone-100 text-lg disabled:opacity-40">◀</button>
