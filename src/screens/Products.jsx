@@ -36,7 +36,7 @@ export default function Products({ store, products, setProducts, expired, say, r
   const [delAsk, setDelAsk] = useState(null)
   const [hot, setHot] = useState(null)
   const [sort, setSort] = useState(false)
-  const cat = store.categories.includes(category) ? category : store.categories[0]; const shown = [...store.categories, ''].flatMap((c) => { const l = products.filter((p) => (c === '' ? !store.categories.includes(p.category) : p.category === c)); return l.map((p, i) => ({ p, i, l })) })
+  const cat = store.categories.includes(category) ? category : store.categories[0]; const shown = [...store.categories, ''].flatMap((c) => { const l = products.filter((p) => (c === '' ? !store.categories.includes(p.category) : p.category === c)); return l.length ? [{ h: c, l }, ...l.map((p, i) => ({ p, i, l }))] : [] })
   const editOk = eName.trim() && Number(ePrice) > 0 && !expired
   const valid = name.trim() && Number(price) > 0 && !expired
   const catOk = catName.trim().length > 0 && !expired && !catBusy
@@ -257,11 +257,11 @@ export default function Products({ store, products, setProducts, expired, say, r
         <section className="space-y-2">
           <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="text-2xl font-bold">📦 สินค้าในร้าน ({products.length})</h2>
-            <button onClick={() => { setSort((s) => !s); setHot(null) }} disabled={expired} className={'shrink-0 px-4 h-10 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
+            
           </div>
-          <p className="text-sm text-stone-500 px-1">{sort ? 'แตะการ์ดเพื่อเลือก แล้วกดปุ่มลูกศรเพื่อย้าย ลำดับนี้ใช้แสดงในหน้าขายของด้วย' : 'กด ↕️ เรียง เพื่อจัดลำดับสินค้า'}</p>
+          <p className="text-sm text-stone-500 px-1">ลำดับนี้ตรงกับหน้าขายของ ถ้าอยากเปลี่ยนลำดับ ให้ไปเรียงที่หน้าขายของ</p>
           {products.length === 0 && <Empty icon="📦" text="ยังไม่มีสินค้า" />}
-          {shown.map(({ p, i, l }) => (
+          {shown.map(({ p, i, l, h }) => h !== undefined ? <h3 key={'h-' + h} className="text-xl font-bold text-emerald-800 pt-3 px-1">{h || 'ไม่มีหมวด'} ({l.length})</h3> : (
             <div key={p.id} id={'prod-' + p.id} onClick={sort ? () => setHot(p.id) : undefined} className={'rounded-2xl p-3 shadow-sm flex items-center gap-3 border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300' : sort ? 'bg-white border-dashed border-emerald-300' : 'bg-white border-transparent')}>
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <span className="text-4xl">{p.icon}</span>
