@@ -96,7 +96,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
         ))}
       </div>
       <div className="flex items-center justify-end gap-2 px-4 pb-2 shrink-0">
-        {sort ? <span className="flex-1 min-w-0 text-sm text-stone-600">แตะเลือก แล้วกด ◀ ▶ (เรียงในหมวดนี้)</span> : <span className="flex-1" />}
+        {sort ? <span className="flex-1 min-w-0 text-sm text-stone-600">แตะเลือก แล้วกดปุ่มลูกศร (เรียงในหมวดนี้)</span> : <span className="flex-1" />}
         {!sort && <button onClick={toggleBig} className="shrink-0 px-3 h-10 rounded-full text-sm border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>}
         <button onClick={() => { setSort((s) => !s); setHot(null) }} disabled={expired} className={'shrink-0 px-3 h-10 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
       </div>
@@ -109,9 +109,9 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
                 return (
                   <div key={p.id} id={'sort-' + p.id} onClick={() => setHot(p.id)} className={'rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300 ' : 'bg-white border-dashed border-emerald-300 ') + (big ? 'p-4' : 'p-2')}>
                     {face(p)}
-                    <div className="flex gap-2 mt-1">
-                      <button onClick={() => move(p.id, 'up')} disabled={moving || i === 0} className="h-10 w-12 rounded-lg bg-stone-100 text-lg disabled:opacity-40">◀</button>
-                      <button onClick={() => move(p.id, 'down')} disabled={moving || i === list.length - 1} className="h-10 w-12 rounded-lg bg-stone-100 text-lg disabled:opacity-40">▶</button>
+                    <div className="flex gap-2 mt-auto pt-1 w-full">
+                      <button onClick={() => move(p.id, 'up')} disabled={moving || i === 0} className="flex-1 h-11 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M15 5l-9 7 9 7z" /></svg></button>
+                      <button onClick={() => move(p.id, 'down')} disabled={moving || i === list.length - 1} className="flex-1 h-11 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M9 5l9 7-9 7z" /></svg></button>
                     </div>
                   </div>
                 )
