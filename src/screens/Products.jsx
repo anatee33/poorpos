@@ -36,7 +36,7 @@ export default function Products({ store, products, setProducts, expired, say, r
   const [delAsk, setDelAsk] = useState(null)
   const [hot, setHot] = useState(null)
   const [sort, setSort] = useState(false)
-  const cat = store.categories.includes(category) ? category : store.categories[0]
+  const cat = store.categories.includes(category) ? category : store.categories[0]; const shown = [...store.categories, ''].flatMap((c) => { const l = products.filter((p) => (c === '' ? !store.categories.includes(p.category) : p.category === c)); return l.map((p, i) => ({ p, i, l })) })
   const editOk = eName.trim() && Number(ePrice) > 0 && !expired
   const valid = name.trim() && Number(price) > 0 && !expired
   const catOk = catName.trim().length > 0 && !expired && !catBusy
@@ -71,15 +71,15 @@ export default function Products({ store, products, setProducts, expired, say, r
     }
   }
 
-  const move = async (id, dir) => {
+  const move = async (id, dir, nbId) => {
     setMoving(true)
     setHot(id)
     try {
-      await moveProduct(id, dir)
+      await moveProduct(id, dir, nbId)
       setProducts((ps) => {
         const a = [...ps]
         const k = a.findIndex((x) => x.id === id)
-        const m = dir === 'up' ? k - 1 : k + 1
+        const m = a.findIndex((x) => x.id === nbId)
         if (k < 0 || m < 0 || m >= a.length) return ps
         const t = a[k]; a[k] = a[m]; a[m] = t
         return a
@@ -261,7 +261,7 @@ export default function Products({ store, products, setProducts, expired, say, r
           </div>
           <p className="text-sm text-stone-500 px-1">{sort ? 'แตะการ์ดเพื่อเลือก แล้วกดปุ่มลูกศรเพื่อย้าย ลำดับนี้ใช้แสดงในหน้าขายของด้วย' : 'กด ↕️ เรียง เพื่อจัดลำดับสินค้า'}</p>
           {products.length === 0 && <Empty icon="📦" text="ยังไม่มีสินค้า" />}
-          {products.map((p, i) => (
+          {shown.map(({ p, i, l }) => (
             <div key={p.id} id={'prod-' + p.id} onClick={sort ? () => setHot(p.id) : undefined} className={'rounded-2xl p-3 shadow-sm flex items-center gap-3 border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300' : sort ? 'bg-white border-dashed border-emerald-300' : 'bg-white border-transparent')}>
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <span className="text-4xl">{p.icon}</span>
@@ -270,8 +270,8 @@ export default function Products({ store, products, setProducts, expired, say, r
               <div className="flex gap-2 shrink-0">
                 {sort ? (
                   <>
-                    <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className={'h-12 w-12 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (expired || i === 0 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
-                    <button onClick={() => move(p.id, 'down')} disabled={expired || moving || i === products.length - 1} className={'h-12 w-12 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (expired || i === products.length - 1 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 9l7 9 7-9z" /></svg></button>
+                    <button onClick={() => move(p.id, 'up', l[i - 1]?.id)} disabled={expired || moving || i === 0} className={'h-12 w-12 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (expired || i === 0 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
+                    <button onClick={() => move(p.id, 'down', l[i + 1]?.id)} disabled={expired || moving || i === l.length - 1} className={'h-12 w-12 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (expired || i === l.length - 1 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 9l7 9 7-9z" /></svg></button>
                   </>
                 ) : (
                   <>
