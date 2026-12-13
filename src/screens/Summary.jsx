@@ -73,6 +73,7 @@ export default function Summary({ say, store, reload }) {
   const [nameOpen, setNameOpen] = useState(false)
   const [newName, setNewName] = useState('')
   const [nameBusy, setNameBusy] = useState(false)
+  const refresh = async () => { setLoading(true); await Promise.all([load(), new Promise((r) => setTimeout(r, 400))]); setLoading(false) }
   const today = bkk()
 
   const load = useCallback(async () => {
@@ -86,7 +87,7 @@ export default function Summary({ say, store, reload }) {
     }
   }, [])
   useEffect(() => { load() }, [load])
-
+  const [loading, setLoading] = useState(false)
   const row = week.find((r) => r.day === today) || { bills: 0, total: 0, qr_total: 0, discount: 0 }
   const pinOk = /^\d{4,6}$/.test(pin)
   const delPinOk = /^\d{4,6}$/.test(delPin)
@@ -184,7 +185,7 @@ export default function Summary({ say, store, reload }) {
           <span className="text-lg text-stone-500">
             {new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </span>
-          <button onClick={load} className="h-10 px-4 rounded-xl bg-white shadow-sm">🔄 รีเฟรช</button>
+          <button onClick={refresh} disabled={loading} className="h-10 px-4 rounded-xl bg-white shadow-sm active:scale-95 disabled:opacity-60">{loading ? '⏳ กำลังโหลด…' : '🔄 รีเฟรช'}</button>
         </div>
 
         {n >= WARN_AT && (
