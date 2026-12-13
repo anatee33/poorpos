@@ -36,8 +36,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const itemsJson = JSON.stringify(items)
   if (itemsJson.length > 16000) return json({ error: 'bad_items' }, 400)
 
+  const discount = b.discount == null ? 0 : b.discount
+  if (!Number.isInteger(discount) || discount < 0 || discount > sum) return json({ error: 'bad_discount' }, 400)
   const total = b.total
-  if (!Number.isInteger(total) || total < 0 || total !== sum) return json({ error: 'bad_total' }, 400)
+  if (!Number.isInteger(total) || total < 0 || total !== sum - discount) return json({ error: 'bad_total' }, 400)
   const received = pay === 1 ? total : b.received
   if (!Number.isInteger(received) || received < total) return json({ error: 'bad_received' }, 400)
 
@@ -52,10 +54,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   try {
     const r = await env.DB.prepare(
-      'INSERT OR IGNORE INTO sales2 (store_id, created_at, id, items, total, received, pay) ' +
-      'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 ' +
+      'INSERT OR IGNORE INTO sales2 (store_id, created_at, id, items, total, received, pay, discount) ' +
+      'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?11 ' +
       'WHERE (SELECT COUNT(*) FROM sales2 WHERE store_id = ?1 AND created_at >= ?8 AND created_at < ?9) < ?10'
-    ).bind(store.id, at, id, itemsJson, total, received, pay, dayStart, dayEnd, DAILY_LIMIT).run()
+      ).bind(store.id, at, id, itemsJson, total, received, pay, dayStart, dayEnd, DAILY_LIMIT, discount).run()
     if (r.meta.changes > 0) {
       if (store.last_rollup_day !== thaiDay(now)) {
         const job = rollup(env, store.id, now).catch((e) => console.error(e))
