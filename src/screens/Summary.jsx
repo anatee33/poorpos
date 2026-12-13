@@ -87,7 +87,7 @@ export default function Summary({ say, store, reload }) {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const row = week.find((r) => r.day === today) || { bills: 0, total: 0, qr_total: 0 }
+  const row = week.find((r) => r.day === today) || { bills: 0, total: 0, qr_total: 0, discount: 0 }
   const pinOk = /^\d{4,6}$/.test(pin)
   const delPinOk = /^\d{4,6}$/.test(delPin)
   const changeOk = /^\d{4,6}$/.test(oldPin) && /^\d{4,6}$/.test(newPin)
@@ -197,6 +197,7 @@ export default function Summary({ say, store, reload }) {
           <div className="col-span-2 bg-emerald-600 text-white rounded-3xl p-6">
             <div className="text-xl opacity-90">💰 ขายได้วันนี้</div>
             <div className="text-6xl font-bold mt-1">{baht(row.total)}</div>
+            {row.discount > 0 && <div className="text-lg opacity-90 mt-1">🏷️ ลดไป {baht(row.discount)} (ยอดนี้หักส่วนลดแล้ว)</div>}
           </div>
           <div className="bg-white rounded-3xl p-5 shadow-sm">
             <div className="text-lg text-stone-500">📋 จำนวนบิล</div>
@@ -261,6 +262,7 @@ export default function Summary({ say, store, reload }) {
                 <span className={'text-2xl font-bold ' + (b.voided_at ? 'line-through text-stone-400' : 'text-emerald-700')}>{baht(b.total)}</span>
               </div>
               <div className="text-stone-600 mt-1">{b.items.map((i) => i.n + ' ×' + i.q).join(' · ')}</div>
+              {b.discount > 0 && <div className="text-rose-600">🏷️ ลด {baht(b.discount)}</div>}
               {b.voided_at ? (
                 <div className="flex justify-end mt-2 text-rose-500">ยกเลิกแล้ว</div>
               ) : (

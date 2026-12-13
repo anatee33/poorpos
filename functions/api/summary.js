@@ -19,7 +19,8 @@ export async function onRequestGet({ request, env }) {
         `SELECT date((created_at + 25200000) / 1000, 'unixepoch') AS day,
                 COUNT(*) AS bills,
                 SUM(total) AS total,
-                SUM(CASE WHEN pay = 1 THEN total ELSE 0 END) AS qr_total
+                SUM(CASE WHEN pay = 1 THEN total ELSE 0 END) AS qr_total,
+                SUM(discount) AS discount
          FROM sales2
          WHERE store_id = ?1 AND voided_at IS NULL AND created_at >= ?2
          GROUP BY day ORDER BY day`
@@ -31,7 +32,7 @@ export async function onRequestGet({ request, env }) {
          GROUP BY name ORDER BY qty DESC LIMIT 5`
       ).bind(store.id, dayStart),
       env.DB.prepare(
-        `SELECT id, created_at, items, total, pay, voided_at
+        `SELECT id, created_at, items, total, discount, pay, voided_at
          FROM sales2
          WHERE store_id = ?1 AND created_at >= ?2
          ORDER BY created_at DESC LIMIT 320`
