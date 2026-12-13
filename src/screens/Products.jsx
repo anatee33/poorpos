@@ -262,13 +262,12 @@ export default function Products({ store, products, setProducts, expired, say, r
           <p className="text-sm text-stone-500 px-1">{sort ? 'แตะการ์ดเพื่อเลือก แล้วกดปุ่มลูกศรเพื่อย้าย ลำดับนี้ใช้แสดงในหน้าขายของด้วย' : 'กด ↕️ เรียง เพื่อจัดลำดับสินค้า'}</p>
           {products.length === 0 && <Empty icon="📦" text="ยังไม่มีสินค้า" />}
           {products.map((p, i) => (
-            <div key={p.id} id={'prod-' + p.id} onClick={sort ? () => setHot(p.id) : undefined} className={'rounded-2xl p-3 shadow-sm space-y-2 border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300' : sort ? 'bg-white border-dashed border-emerald-300' : 'bg-white border-transparent')}>
-              <div className="flex items-center gap-3">
+            <div key={p.id} id={'prod-' + p.id} onClick={sort ? () => setHot(p.id) : undefined} className={'rounded-2xl p-3 shadow-sm flex items-center gap-3 border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300' : sort ? 'bg-white border-dashed border-emerald-300' : 'bg-white border-transparent')}>
+              <div className="flex items-center gap-3 flex-1 min-w-0">
                 <span className="text-4xl">{p.icon}</span>
-                <div className="flex-1 min-w-0"><div className="text-xl font-medium truncate">{p.name}</div><div className="text-stone-500">{p.category}</div></div>
-                <span className="text-xl font-bold text-emerald-700">{baht(p.price)}</span>
-              </div>
-              <div className="flex gap-2 justify-end">
+                <div className="flex-1 min-w-0"><div className="text-xl font-medium truncate">{p.name}</div><div className="text-stone-500 truncate">{p.category} · <b className="text-emerald-700">{baht(p.price)}</b></div></div>
+                              </div>
+              <div className="flex gap-2 shrink-0">
                 {sort ? (
                   <>
                     <button onClick={() => move(p.id, 'up')} disabled={expired || moving || i === 0} className="h-12 w-14 rounded-xl bg-emerald-600 text-white disabled:opacity-30 active:scale-95"><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
@@ -276,9 +275,8 @@ export default function Products({ store, products, setProducts, expired, say, r
                   </>
                 ) : (
                   <>
-                    <button onClick={() => openEdit(p)} disabled={expired} className="h-12 px-3 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">✏️ แก้</button>
-                    <button onClick={() => remove(p)} disabled={expired} className="h-12 px-4 rounded-xl bg-rose-50 text-rose-600 text-lg disabled:opacity-40">🗑️ ลบ</button>
-                  </>
+                    <button onClick={() => openEdit(p)} disabled={expired} className="h-12 w-12 sm:w-auto sm:px-3 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">✏️<span className="hidden sm:inline"> แก้</span></button>
+                    <button onClick={() => remove(p)} disabled={expired} className="h-12 w-12 sm:w-auto sm:px-4 rounded-xl bg-rose-50 text-rose-600 text-lg disabled:opacity-40">🗑️<span className="hidden sm:inline"> ลบ</span></button>                  </>
                 )}
               </div>
             </div>
