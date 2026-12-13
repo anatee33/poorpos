@@ -4,6 +4,7 @@ import { sumQty } from '../lib/money'
 import Sell from './Sell'
 import Products from './Products'
 import Summary from './Summary'
+import { Modal } from './ui'
 import { queue, isNet } from '../lib/queue'
 
 const KEY = 'pp_products'
@@ -13,6 +14,7 @@ export default function Shop({ store, reload }) {
   const [cart, setCart] = useState([])
   const [toast, setToast] = useState('')
   const [pending, setPending] = useState(0)
+  const [ask, setAsk] = useState('')
   const [products, setProducts] = useState(() => {
     try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] }
   })
@@ -65,19 +67,31 @@ export default function Shop({ store, reload }) {
     window.location.reload()
   }
 
+  const onLogo = () => {
+    if (cart.length === 0) window.location.reload()
+    else setAsk('refresh')
+  }
+  const confirmAsk = () => {
+    if (ask === 'logout') signOut()
+    else window.location.reload()
+  }
+
   const tabs = [['sell', '🛍️', 'ขายของ'], ['products', '📦', 'สินค้า'], ['summary', '📊', 'ยอดวันนี้']]
   return (
     <div className="h-dvh flex flex-col bg-amber-50 text-stone-800 select-none">
       <header className="bg-emerald-600 text-white px-4 py-3 flex justify-between items-center shadow">
-       <h1 className="text-2xl font-bold truncate flex items-center gap-2"><button onClick={() => { if (cart.length === 0 || window.confirm('มีสินค้าในตะกร้า รีเฟรชจะล้างตะกร้า ต้องการรีเฟรชไหม?')) window.location.reload() }} aria-label="รีเฟรช" className="shrink-0 active:scale-90 transition-transform"><img src="/logo.svg" alt="" className="h-9 w-9 rounded-full bg-white p-1" /></button><span className="truncate">{store.name}</span></h1>
+        <h1 className="text-2xl font-bold truncate flex items-center gap-2">
+          <button onClick={onLogo} aria-label="รีเฟรช" className="shrink-0 active:scale-90 transition-transform"><img src="/logo.svg" alt="" className="h-9 w-9 rounded-full bg-white p-1" /></button>
+          <span className="truncate">{store.name}</span>
+        </h1>
         {pending > 0 && <span className="bg-amber-300 text-stone-800 text-sm font-bold rounded-full px-3 py-1 shrink-0">⏳ รอส่ง {pending}</span>}
-        <button onClick={signOut} className="text-emerald-50 underline">ออก</button>
+        <button onClick={() => setAsk('logout')} className="text-emerald-50 underline">ออก</button>
       </header>
       {expired && <div className="bg-rose-600 text-white text-center py-2">แพ็กเกจหมดอายุ ดูข้อมูลได้อย่างเดียว</div>}
       <main className="flex-1 overflow-hidden">
-                {tab === 'sell' && <Sell store={store} products={products} setProducts={setProducts} cart={cart} setCart={setCart} expired={expired} say={say} reload={reload} onQueued={countPending} />}
-                {tab === 'summary' && <Summary store={store} expired={expired} say={say} reload={reload} />}
-                {tab === 'products' && <Products store={store} products={products} setProducts={setProducts} expired={expired} say={say} reload={reload} />}      
+        {tab === 'sell' && <Sell store={store} products={products} setProducts={setProducts} cart={cart} setCart={setCart} expired={expired} say={say} reload={reload} onQueued={countPending} />}
+        {tab === 'summary' && <Summary store={store} expired={expired} say={say} reload={reload} />}
+        {tab === 'products' && <Products store={store} products={products} setProducts={setProducts} expired={expired} say={say} reload={reload} />}
       </main>
       <nav className="bg-white border-t-2 border-stone-200 grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
         {tabs.map(([k, icon, label]) => (
@@ -90,6 +104,23 @@ export default function Shop({ store, reload }) {
           </button>
         ))}
       </nav>
+      {ask && (
+        <Modal>
+          <div className="space-y-4">
+            <h2 className="text-2xl font-bold">{ask === 'logout' ? 'ออกจากระบบ?' : 'รีเฟรชหน้าจอ?'}</h2>
+            <p className="text-lg text-stone-600">
+              {ask === 'logout' ? 'ต้องล็อกอินด้วย Google ใหม่ถึงจะใช้งานต่อได้' : 'มีสินค้าในตะกร้า การรีเฟรชจะล้างตะกร้า'}
+            </p>
+            {ask === 'logout' && pending > 0 && (
+              <div className="bg-amber-50 text-amber-700 rounded-2xl p-4 text-lg">⏳ ยังมี {pending} บิลรอส่ง ควรรอให้ส่งครบก่อนออกจากระบบ</div>
+            )}
+            <button onClick={confirmAsk} className="w-full h-16 rounded-2xl bg-rose-600 text-white text-2xl font-bold">
+              {ask === 'logout' ? 'ออกจากระบบ' : 'รีเฟรชและล้างตะกร้า'}
+            </button>
+            <button onClick={() => setAsk('')} className="w-full h-14 rounded-2xl bg-stone-100 text-stone-700 text-xl font-bold">ยกเลิก</button>
+          </div>
+        </Modal>
+      )}
       {toast && <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-stone-800 text-white text-lg px-6 py-3 rounded-full shadow-lg">{toast}</div>}
     </div>
   )
