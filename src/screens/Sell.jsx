@@ -12,6 +12,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
   const [sort, setSort] = useState(false)
   const [moving, setMoving] = useState(false)
   const [clearAsk, setClearAsk] = useState(false)
+  const [hot, setHot] = useState(null)
   const [dOpen, setDOpen] = useState(false)
   const [dMode, setDMode] = useState('pct')
   const [dVal, setDVal] = useState('')
@@ -40,6 +41,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
     const i = list.findIndex((x) => x.id === id)
     const nb = list[dir === 'up' ? i - 1 : i + 1]
     if (!nb) return
+    setHot(id)
     setMoving(true)
     try {
       await moveProduct(id, dir, nb.id)
@@ -50,7 +52,8 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
         if (k < 0 || m < 0) return ps
         const t = a[k]; a[k] = a[m]; a[m] = t
         return a
-      })
+              })
+      setTimeout(() => document.getElementById('sort-' + id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150)
     } catch (e) {
       say('ย้ายไม่สำเร็จ: ' + e.message)
     }
@@ -95,7 +98,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
       <div className="flex items-center justify-end gap-2 px-4 pb-2 shrink-0">
         {sort ? <span className="flex-1 min-w-0 text-sm text-stone-600">แตะ ◀ ▶ เพื่อย้าย (เรียงในหมวดที่เลือกอยู่)</span> : <span className="flex-1" />}
         {!sort && <button onClick={toggleBig} className="shrink-0 px-3 h-10 rounded-full text-sm border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>}
-        <button onClick={() => setSort((s) => !s)} disabled={expired} className={'shrink-0 px-3 h-10 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
+        <button onClick={() => { setSort((s) => !s); setHot(null) }} disabled={expired} className={'shrink-0 px-3 h-10 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
@@ -104,7 +107,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
             {list.map((p, i) => {
               if (sort) {
                 return (
-                  <div key={p.id} className={'bg-white rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 border-dashed border-emerald-300 ' + (big ? 'p-4' : 'p-2')}>
+                  <div key={p.id} id={'sort-' + p.id} className={'rounded-2xl flex flex-col items-center gap-1 shadow-sm border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300 ' : 'bg-white border-dashed border-emerald-300 ') + (big ? 'p-4' : 'p-2')}>
                     {face(p)}
                     <div className="flex gap-2 mt-1">
                       <button onClick={() => move(p.id, 'up')} disabled={moving || i === 0} className="h-10 w-12 rounded-lg bg-stone-100 text-lg disabled:opacity-40">◀</button>
