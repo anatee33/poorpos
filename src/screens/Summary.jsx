@@ -178,6 +178,7 @@ export default function Summary({ say, store, reload }) {
       const blob = await makeShareCard({ shopName: store.name, showShop, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills })
       const r = await shareCard(blob, 'poorpos-' + today + '.png')
       if (r === 'downloaded') say('บันทึกรูปแล้ว')
+      else if (r === 'shared') say('แชร์รูปแล้ว')
     } catch {
       say('สร้างรูปไม่สำเร็จ')
     }
@@ -210,7 +211,8 @@ export default function Summary({ say, store, reload }) {
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2 bg-emerald-600 text-white rounded-3xl p-6">
+          <div className="col-span-2 relative bg-emerald-600 text-white rounded-3xl p-6">
+            <button onClick={doShare} disabled={shareBusy || row.bills === 0} className="absolute top-4 right-4 h-10 px-4 rounded-full bg-white/20 text-base font-bold active:scale-95 disabled:opacity-40">{shareBusy ? '⏳' : '📤 แชร์'}</button>
             <div className="text-xl opacity-90">💰 ขายได้วันนี้</div>
             <div className="text-6xl font-bold mt-1">{baht(row.total)}</div>
             {row.discount > 0 && <div className="text-lg opacity-90 mt-1">🏷️ ลดไป {baht(row.discount)} (ยอดนี้หักส่วนลดแล้ว)</div>}
@@ -233,13 +235,7 @@ export default function Summary({ say, store, reload }) {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-5 shadow-sm space-y-3">
-          <label className="flex items-center justify-between text-lg">
-            <span>แสดงชื่อร้านบนรูป</span>
-            <input type="checkbox" checked={showShop} onChange={(e) => setShowShop(e.target.checked)} className="h-6 w-6 accent-emerald-600" />
-          </label>
-          <button onClick={doShare} disabled={shareBusy || row.bills === 0} className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold disabled:bg-stone-300">{shareBusy ? 'กำลังสร้างรูป…' : '📤 แชร์ยอดวันนี้'}</button>
-        </div>
+        
 
         {top.length > 0 && (
         <section className="bg-white rounded-3xl p-5 shadow-sm">
