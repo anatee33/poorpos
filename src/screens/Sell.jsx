@@ -63,7 +63,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
   const face = (p) => (
     <>
       <span className={(big ? 'text-6xl py-2 ' : 'text-4xl py-1 ') + 'leading-none'}>{p.icon}</span>
-      <span className={(big ? 'text-lg ' : 'text-sm ') + 'font-medium text-center leading-tight line-clamp-2 break-words w-full'}>{p.name}</span>
+      <span className={(big ? 'text-lg ' : 'text-sm ') + 'flex-1 font-medium text-center leading-tight line-clamp-2 break-words w-full'}>{p.name}</span>
       <span className={(big ? 'text-2xl ' : 'text-lg ') + 'font-bold text-emerald-700'}>{baht(p.price)}</span>
     </>
   )
