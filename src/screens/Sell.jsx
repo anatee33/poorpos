@@ -139,15 +139,15 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
 
       {sheet && (
         <div className="fixed inset-0 z-40 bg-black/40 flex items-end" onClick={() => setSheet(false)}>
-          <div className="bg-white w-full max-h-[85dvh] [@media(max-height:500px)]:max-h-[96dvh] rounded-t-3xl flex flex-col" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 [@media(max-height:500px)]:py-1 border-b-2 border-stone-100">
+          <div className="bg-white w-full max-h-[85dvh] [@media(max-height:500px)]:max-h-[96dvh] [@media(max-height:500px)]:h-[96dvh] [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:grid-rows-[auto_1fr] rounded-t-3xl flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 py-3 [@media(max-height:500px)]:py-1 [@media(max-height:500px)]:col-span-2 border-b-2 border-stone-100">
               <h2 className="text-2xl font-bold">🧺 ตะกร้า</h2>
               <div className="flex gap-2">
               <button onClick={() => setClearAsk(true)} className="h-11 px-4 rounded-xl text-rose-600 bg-rose-50 text-lg">ล้าง</button>
                 <button onClick={() => setSheet(false)} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto px-4">
+            <div className="flex-1 overflow-y-auto px-4 [@media(max-height:500px)]:col-start-1 [@media(max-height:500px)]:row-start-2 [@media(max-height:500px)]:min-h-0">
               {cart.map((x) => (
                 <div key={x.i} className="flex items-center gap-3 py-3 border-b border-stone-100">
                   <span className="text-4xl">{x.icon}</span>
@@ -161,9 +161,9 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
                 </div>
               ))}
             </div>
-            <div className="p-4 [@media(max-height:500px)]:p-2 border-t-2 border-stone-100 space-y-3 [@media(max-height:500px)]:space-y-1">
+            <div className="p-4 [@media(max-height:500px)]:p-2 border-t-2 border-stone-100 space-y-3 [@media(max-height:500px)]:space-y-2 [@media(max-height:500px)]:col-start-2 [@media(max-height:500px)]:row-start-2 [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:border-t-0 [@media(max-height:500px)]:border-l-2">
               {dOpen ? (
-                <div className="rounded-2xl bg-stone-50 p-3 space-y-2 [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:gap-1.5">
+                <div className="rounded-2xl bg-stone-50 p-3 space-y-2 [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:space-y-1.5">
                   <div className="flex gap-2">
                     <button onClick={() => { setDMode('pct'); setDVal('') }} className={'flex-1 h-11 [@media(max-height:500px)]:h-9 rounded-xl border-2 text-lg [@media(max-height:500px)]:text-base font-medium ' + (dMode === 'pct' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>% เปอร์เซ็นต์</button>
                     <button onClick={() => { setDMode('baht'); setDVal('') }} className={'flex-1 h-11 [@media(max-height:500px)]:h-9 rounded-xl border-2 text-lg [@media(max-height:500px)]:text-base font-medium ' + (dMode === 'baht' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>฿ บาท</button>
