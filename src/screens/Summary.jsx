@@ -403,11 +403,11 @@ export default function Summary({ say, store, reload }) {
         <Modal>
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold">ตัวอย่างรูป</h2>
+              <h2 className="text-2xl font-bold">การ์ดยอดขายรายวัน</h2>
               <button onClick={closePreview} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
             </div>
             <img src={preview.url} alt="ตัวอย่างรูปยอดขาย" className="w-full max-h-[55vh] object-contain rounded-2xl bg-stone-100" />
-            <button onClick={sendShare} className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold">📤 แชร์รูปนี้</button>
+            <button onClick={sendShare} className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold">📤 แชร์การ์ดนี้</button>
           </div>
         </Modal>
       )}
