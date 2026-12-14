@@ -139,8 +139,8 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
 
       {sheet && (
         <div className="fixed inset-0 z-40 bg-black/40 flex items-end" onClick={() => setSheet(false)}>
-          <div className="bg-white w-full max-h-[85dvh] rounded-t-3xl flex flex-col" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 border-b-2 border-stone-100">
+          <div className="bg-white w-full max-h-[85dvh] [@media(max-height:500px)]:max-h-[96dvh] rounded-t-3xl flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 py-3 [@media(max-height:500px)]:py-1 border-b-2 border-stone-100">
               <h2 className="text-2xl font-bold">🧺 ตะกร้า</h2>
               <div className="flex gap-2">
               <button onClick={() => setClearAsk(true)} className="h-11 px-4 rounded-xl text-rose-600 bg-rose-50 text-lg">ล้าง</button>
@@ -161,7 +161,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
                 </div>
               ))}
             </div>
-            <div className="p-4 border-t-2 border-stone-100 space-y-3">
+            <div className="p-4 [@media(max-height:500px)]:p-2 border-t-2 border-stone-100 space-y-3 [@media(max-height:500px)]:space-y-1">
               {dOpen ? (
                 <div className="rounded-2xl bg-stone-50 p-3 space-y-2">
                   <div className="flex gap-2">
@@ -190,8 +190,8 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
                   <div className="flex justify-between text-rose-600"><span>ส่วนลด{dMode === 'pct' ? ' ' + Math.min(dNum, 100) + '%' : ''}</span><span>−{baht(discount)}</span></div>
                 </div>
               )}
-              <div className="flex justify-between items-end"><span className="text-xl text-stone-500">รวมทั้งหมด</span><span className="text-4xl font-bold text-emerald-700">{baht(total)}</span></div>
-              <button onClick={openPay} disabled={!count || expired} className="w-full h-20 rounded-2xl bg-emerald-600 text-white text-3xl font-bold disabled:bg-stone-300">💵 ชำระเงิน</button>
+              <div className="flex justify-between items-end"><span className="text-xl text-stone-500">รวมทั้งหมด</span><span className="text-4xl [@media(max-height:500px)]:text-2xl font-bold text-emerald-700">{baht(total)}</span></div>
+              <button onClick={openPay} disabled={!count || expired} className="w-full h-20 [@media(max-height:500px)]:h-12 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">💵 ชำระเงิน</button>
             </div>
           </div>
         </div>
