@@ -9,7 +9,7 @@ const GREEN = '#0D5F46'
 const LABEL = 'rgba(13,95,70,0.7)'
 const BG = '#FAFAF7'
 const CIRCLE = '#C9E0CC'
-const RADIUS = 16
+const RADIUS = 0
 
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 130 630 630" width="630" height="630">
 <defs><mask id="cut" maskUnits="userSpaceOnUse" x="100" y="130" width="630" height="630"><rect x="100" y="130" width="630" height="630" fill="#fff"/><path d="M455 418L653 209" fill="none" stroke="#000" stroke-width="80" stroke-linecap="round"/></mask></defs>
@@ -77,7 +77,7 @@ export async function makeShareCard({ shopName, showShop, total, qr, discount, b
 
   const sample = name + '฿0123456789.,'
   try {
-    await Promise.all(['400 12px Prompt', '600 14px Prompt', '800 20px Prompt'].map((f) => document.fonts.load(f, sample)))
+    await Promise.all(['400 12px Prompt', '600 14px Prompt', '700 20px Prompt'].map((f) => document.fonts.load(f, sample)))
   } catch {
     // ใช้ฟอนต์สำรองถ้าโหลดไม่สำเร็จ
   }
@@ -125,8 +125,8 @@ export async function makeShareCard({ shopName, showShop, total, qr, discount, b
   divider(ctx, 60, 0.35)
 
   if (name) {
-    const size = Math.max(14, fitSize(ctx, 800, 20, name, INNER))
-    setFont(ctx, 800, size)
+    const size = Math.max(14, fitSize(ctx, 700, 20, name, INNER))
+    setFont(ctx, 700, size)
     let t = name
     if (textW(ctx, t) > INNER) {
       while (t.length > 1 && textW(ctx, t + '…') > INNER) t = t.slice(0, -1)
@@ -141,7 +141,7 @@ export async function makeShareCard({ shopName, showShop, total, qr, discount, b
   ctx.fillText("Today's sales", PAD * S, labelY * S)
 
   const big = baht(total)
-  setFont(ctx, 800, fitSize(ctx, 800, 50, big, INNER))
+  setFont(ctx, 700, fitSize(ctx, 700, 50, big, INNER))
   ctx.fillStyle = GREEN
   ctx.fillText(big, (PAD - 2) * S, numberY * S)
 
