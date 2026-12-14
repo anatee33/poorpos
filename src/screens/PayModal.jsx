@@ -108,7 +108,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
 
           {mode === 'qr' && hasId && (
             <div className="space-y-3 [@media(max-height:500px)]:space-y-1 text-center">
-              {qr ? <img src={qr} alt="QR พร้อมเพย์" className="mx-auto w-64 h-64 [@media(max-height:500px)]:w-36 [@media(max-height:500px)]:h-36" /> : <div className="h-64 [@media(max-height:500px)]:h-36 flex items-center justify-center text-stone-400">กำลังสร้าง QR…</div>}
+              {qr ? <img src={qr} alt="QR พร้อมเพย์" className="mx-auto w-48 h-48 [@media(max-height:500px)]:w-36 [@media(max-height:500px)]:h-36" /> : <div className="h-48 [@media(max-height:500px)]:h-36 flex items-center justify-center text-stone-400">กำลังสร้าง QR…</div>}
               <p className="text-stone-500 [@media(max-height:500px)]:text-xs [@media(max-height:500px)]:leading-tight">ให้ลูกค้าสแกนและโอน แล้วเช็กว่าเงินเข้าในแอปธนาคารของร้านก่อนกดยืนยัน</p>
               <button onClick={() => finish(total, 1)} disabled={busy || !qr} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-2xl [@media(max-height:500px)]:text-xl font-bold disabled:bg-stone-300">✔ ได้รับเงินแล้ว ยืนยันการขาย</button>
               <button onClick={() => { setPpId(''); setEditId(true) }} className="text-stone-500 underline">เปลี่ยนเลขพร้อมเพย์</button>
