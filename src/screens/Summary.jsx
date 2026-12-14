@@ -3,6 +3,7 @@ import { getSummary, voidSale, deleteStore, createRecovery, setPin as sendPin, u
 import { baht } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
 import RecoveryCode from './RecoveryCode'
+import { makeShareCard, shareCard } from '../lib/shareCard'
 
 const bkk = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
 
@@ -73,6 +74,8 @@ export default function Summary({ say, store, reload }) {
   const [nameOpen, setNameOpen] = useState(false)
   const [newName, setNewName] = useState('')
   const [nameBusy, setNameBusy] = useState(false)
+  const [showShop, setShowShop] = useState(true)
+  const [shareBusy, setShareBusy] = useState(false)
   const refresh = async () => { setLoading(true); await Promise.all([load(), new Promise((r) => setTimeout(r, 400))]); setLoading(false) }
   const today = bkk()
 
@@ -169,6 +172,18 @@ export default function Summary({ say, store, reload }) {
     setNameBusy(false)
   }
 
+  const doShare = async () => {
+    setShareBusy(true)
+    try {
+      const blob = await makeShareCard({ shopName: store.name, showShop, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills })
+      const r = await shareCard(blob, 'poorpos-' + today + '.png')
+      if (r === 'downloaded') say('บันทึกรูปแล้ว')
+    } catch {
+      say('สร้างรูปไม่สำเร็จ')
+    }
+    setShareBusy(false)
+  }
+
   // โชว์รหัสกู้คืนใหม่เต็มจอ (ครั้งเดียว) ทับหน้านี้จนกว่าจะกดไปต่อ
   if (recCode) {
     return (
@@ -216,6 +231,14 @@ export default function Summary({ say, store, reload }) {
             <div className="text-lg text-stone-500">📱 QR</div>
             <div className="text-3xl font-bold">{baht(row.qr_total)}</div>
           </div>
+        </div>
+
+        <div className="bg-white rounded-3xl p-5 shadow-sm space-y-3">
+          <label className="flex items-center justify-between text-lg">
+            <span>แสดงชื่อร้านบนรูป</span>
+            <input type="checkbox" checked={showShop} onChange={(e) => setShowShop(e.target.checked)} className="h-6 w-6 accent-emerald-600" />
+          </label>
+          <button onClick={doShare} disabled={shareBusy || row.bills === 0} className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold disabled:bg-stone-300">{shareBusy ? 'กำลังสร้างรูป…' : '📤 แชร์ยอดวันนี้'}</button>
         </div>
 
         {top.length > 0 && (
