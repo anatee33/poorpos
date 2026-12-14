@@ -1,7 +1,7 @@
 export function Modal({ children }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
-      <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[95dvh] overflow-y-auto">{children}</div>
+      <div className="bg-white w-full sm:max-w-md [@media(max-height:500px)]:!max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 [@media(max-height:500px)]:p-3 max-h-[95dvh] overflow-y-auto">{children}</div>
     </div>
   )
 }

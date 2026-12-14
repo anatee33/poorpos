@@ -52,64 +52,69 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
 
   if (done) return (
     <Modal>
-      <div className="text-center space-y-4 py-4">
-        <div className="text-7xl">✅</div>
-        <div className="text-3xl font-bold">ขายเรียบร้อย!</div>
+      <div className="text-center space-y-4 py-4 [@media(max-height:500px)]:space-y-2 [@media(max-height:500px)]:py-0">
+        <div className="text-7xl [@media(max-height:500px)]:text-4xl">✅</div>
+        <div className="text-3xl [@media(max-height:500px)]:text-2xl font-bold">ขายเรียบร้อย!</div>
         {done.pay === 0 && (
-          <div className="bg-amber-100 rounded-2xl p-5"><div className="text-xl text-stone-600">เงินทอน</div><div className="text-6xl font-bold text-amber-700">{baht(done.change)}</div></div>
+          <div className="bg-amber-100 rounded-2xl p-5 [@media(max-height:500px)]:p-2"><div className="text-xl [@media(max-height:500px)]:text-base text-stone-600">เงินทอน</div><div className="text-6xl [@media(max-height:500px)]:text-4xl font-bold text-amber-700">{baht(done.change)}</div></div>
         )}
-        <div className="min-h-[3.5rem] flex items-center justify-center px-2 text-xl text-stone-600">{blessing ? '"' + blessing + '"' : ''}</div>
-        <button onClick={onClose} className="w-full h-20 rounded-2xl bg-emerald-600 text-white text-2xl font-bold">เริ่มบิลใหม่</button>
+        <div className="min-h-[3.5rem] [@media(max-height:500px)]:min-h-0 flex items-center justify-center px-2 text-xl [@media(max-height:500px)]:text-base text-stone-600">{blessing ? '"' + blessing + '"' : ''}</div>
+        <button onClick={onClose} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-2xl font-bold">เริ่มบิลใหม่</button>
       </div>
     </Modal>
   )
 
   const tab = (k, label) => (
-    <button onClick={() => setMode(k)} className={'flex-1 h-12 rounded-xl text-lg font-bold ' + (mode === k ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-stone-600')}>{label}</button>
+    <button onClick={() => setMode(k)} className={'flex-1 h-12 [@media(max-height:500px)]:h-10 rounded-xl text-lg font-bold ' + (mode === k ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-stone-600')}>{label}</button>
   )
 
   return (
     <Modal>
-      <div className="space-y-4">
-        <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">รับเงิน</h2><button onClick={onClose} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button></div>
-        <div className="bg-emerald-50 rounded-2xl p-4 text-center"><div className="text-lg text-stone-600">ต้องจ่าย</div><div className="text-5xl font-bold text-emerald-700">{baht(total)}</div></div>
-        <div className="flex gap-2">{tab('cash', '💵 เงินสด')}{tab('qr', '📱 QR พร้อมเพย์')}</div>
+      <div className="space-y-4 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-[2fr_3fr] [@media(max-height:500px)]:gap-4">
+        <div className="space-y-4 [@media(max-height:500px)]:space-y-2">
+          <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">รับเงิน</h2><button onClick={onClose} className="h-11 w-11 [@media(max-height:500px)]:h-9 [@media(max-height:500px)]:w-9 rounded-xl bg-stone-100 text-xl">✕</button></div>
+          <div className="bg-emerald-50 rounded-2xl p-4 [@media(max-height:500px)]:p-2 text-center"><div className="text-lg [@media(max-height:500px)]:text-base text-stone-600">ต้องจ่าย</div><div className="text-5xl [@media(max-height:500px)]:text-4xl font-bold text-emerald-700">{baht(total)}</div></div>
+        </div>
 
-        {mode === 'cash' && (
-          <>
-            <div className="grid grid-cols-3 gap-2">
-              <button onClick={() => setRecv(String(total / 100))} className="h-16 rounded-xl bg-emerald-600 text-white text-xl font-bold">พอดี</button>
-              {notes.map((n) => <button key={n} onClick={() => setRecv(String(n))} className="h-16 rounded-xl bg-white border-2 border-stone-300 text-2xl font-bold">{n}</button>)}
-            </div>
-            <input type="number" inputMode="decimal" placeholder="หรือพิมพ์จำนวนเงิน" value={recv} onChange={(e) => setRecv(e.target.value)}
-              className="w-full h-16 rounded-xl border-2 border-stone-300 px-4 text-3xl text-center font-bold focus:border-emerald-500 outline-none" />
-            {recv !== '' && (
-              <div className={'rounded-2xl p-4 text-center ' + (enough ? 'bg-amber-100' : 'bg-rose-100')}>
-                {enough
-                  ? <><div className="text-lg text-stone-600">เงินทอน</div><div className="text-5xl font-bold text-amber-700">{baht(r - total)}</div></>
-                  : <div className="text-xl font-bold text-rose-600">เงินยังไม่พอ ขาดอีก {baht(total - r)}</div>}
+        <div className="space-y-4 [@media(max-height:500px)]:space-y-2">
+          <div className="flex gap-2">{tab('cash', '💵 เงินสด')}{tab('qr', '📱 QR พร้อมเพย์')}</div>
+
+          {mode === 'cash' && (
+            <>
+              <div className="grid grid-cols-3 gap-2">
+                <button onClick={() => setRecv(String(total / 100))} className="h-16 [@media(max-height:500px)]:h-12 rounded-xl bg-emerald-600 text-white text-xl font-bold">พอดี</button>
+                {notes.map((n) => <button key={n} onClick={() => setRecv(String(n))} className="h-16 [@media(max-height:500px)]:h-12 rounded-xl bg-white border-2 border-stone-300 text-2xl [@media(max-height:500px)]:text-xl font-bold">{n}</button>)}
               </div>
-            )}
-            <button onClick={() => finish(r, 0)} disabled={!enough || busy} className="w-full h-20 rounded-2xl bg-emerald-600 text-white text-3xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button>
-          </>
-        )}
+              <input type="number" inputMode="decimal" placeholder="หรือพิมพ์จำนวนเงิน" value={recv} onChange={(e) => setRecv(e.target.value)}
+                className="w-full h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 border-stone-300 px-4 text-3xl [@media(max-height:500px)]:text-2xl text-center font-bold focus:border-emerald-500 outline-none" />
+              {recv !== '' && (
+                <div className={'rounded-2xl p-4 [@media(max-height:500px)]:p-2 text-center ' + (enough ? 'bg-amber-100' : 'bg-rose-100')}>
+                  {enough
+                    ? <><div className="text-lg [@media(max-height:500px)]:text-sm text-stone-600">เงินทอน</div><div className="text-5xl [@media(max-height:500px)]:text-3xl font-bold text-amber-700">{baht(r - total)}</div></>
+                    : <div className="text-xl [@media(max-height:500px)]:text-lg font-bold text-rose-600">เงินยังไม่พอ ขาดอีก {baht(total - r)}</div>}
+                </div>
+              )}
+              <button onClick={() => finish(r, 0)} disabled={!enough || busy} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button>
+            </>
+          )}
 
-        {mode === 'qr' && !hasId && (
-          <div className="space-y-3">
-            <p className="text-stone-600">ใส่เลขพร้อมเพย์ของร้าน แนะนำ<b>เบอร์มือถือ 10 หลัก</b> (ใช้เลขบัตรประชาชน/ภาษี 13 หลักได้ แต่เลขจะปรากฏใน QR ที่ลูกค้าสแกน)</p>
-            <input inputMode="numeric" maxLength={15} placeholder="เช่น 0812345678" value={ppId} onChange={(e) => setPpId(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-2xl'} />
-            <button onClick={saveId} disabled={!idOk || busy} className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึกเลขพร้อมเพย์</button>
-          </div>
-        )}
+          {mode === 'qr' && !hasId && (
+            <div className="space-y-3">
+              <p className="text-stone-600 [@media(max-height:500px)]:text-sm">ใส่เลขพร้อมเพย์ของร้าน แนะนำ<b>เบอร์มือถือ 10 หลัก</b> (ใช้เลขบัตรประชาชน/ภาษี 13 หลักได้ แต่เลขจะปรากฏใน QR ที่ลูกค้าสแกน)</p>
+              <input inputMode="numeric" maxLength={15} placeholder="เช่น 0812345678" value={ppId} onChange={(e) => setPpId(e.target.value.replace(/\D/g, ''))} className={inputCls + ' text-center text-2xl'} />
+              <button onClick={saveId} disabled={!idOk || busy} className="w-full h-16 [@media(max-height:500px)]:h-12 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึกเลขพร้อมเพย์</button>
+            </div>
+          )}
 
-        {mode === 'qr' && hasId && (
-          <div className="space-y-3 text-center">
-            {qr ? <img src={qr} alt="QR พร้อมเพย์" className="mx-auto w-64 h-64" /> : <div className="h-64 flex items-center justify-center text-stone-400">กำลังสร้าง QR…</div>}
-            <p className="text-stone-500">ให้ลูกค้าสแกนและโอน แล้วเช็กว่าเงินเข้าในแอปธนาคารของร้านก่อนกดยืนยัน</p>
-            <button onClick={() => finish(total, 1)} disabled={busy || !qr} className="w-full h-20 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">✔ ได้รับเงินแล้ว ยืนยันการขาย</button>
-            <button onClick={() => { setPpId(''); setEditId(true) }} className="text-stone-500 underline">เปลี่ยนเลขพร้อมเพย์</button>
-          </div>
-        )}
+          {mode === 'qr' && hasId && (
+            <div className="space-y-3 [@media(max-height:500px)]:space-y-1 text-center">
+              {qr ? <img src={qr} alt="QR พร้อมเพย์" className="mx-auto w-64 h-64 [@media(max-height:500px)]:w-36 [@media(max-height:500px)]:h-36" /> : <div className="h-64 [@media(max-height:500px)]:h-36 flex items-center justify-center text-stone-400">กำลังสร้าง QR…</div>}
+              <p className="text-stone-500 [@media(max-height:500px)]:text-xs [@media(max-height:500px)]:leading-tight">ให้ลูกค้าสแกนและโอน แล้วเช็กว่าเงินเข้าในแอปธนาคารของร้านก่อนกดยืนยัน</p>
+              <button onClick={() => finish(total, 1)} disabled={busy || !qr} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-2xl [@media(max-height:500px)]:text-xl font-bold disabled:bg-stone-300">✔ ได้รับเงินแล้ว ยืนยันการขาย</button>
+              <button onClick={() => { setPpId(''); setEditId(true) }} className="text-stone-500 underline">เปลี่ยนเลขพร้อมเพย์</button>
+            </div>
+          )}
+        </div>
       </div>
     </Modal>
   )
