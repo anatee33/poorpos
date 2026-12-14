@@ -79,9 +79,9 @@ export default function Shop({ store, reload }) {
   const tabs = [['sell', '🛍️', 'ขายของ'], ['products', '📦', 'สินค้า'], ['summary', '📊', 'ยอดวันนี้']]
   return (
     <div className="h-dvh flex flex-col bg-amber-50 text-stone-800 select-none">
-      <header className="bg-emerald-600 text-white px-4 py-3 flex justify-between items-center shadow">
-        <h1 className="text-2xl font-bold truncate flex items-center gap-2">
-          <button onClick={onLogo} aria-label="รีเฟรช" className="shrink-0 active:scale-90 transition-transform"><img src="/logo.svg" alt="" className="h-9 w-9 rounded-full bg-white p-1" /></button>
+      <header className="bg-emerald-600 text-white px-4 py-3 [@media(max-height:500px)]:py-1 flex justify-between items-center shadow">
+        <h1 className="text-2xl [@media(max-height:500px)]:text-lg font-bold truncate flex items-center gap-2">
+          <button onClick={onLogo} aria-label="รีเฟรช" className="shrink-0 active:scale-90 transition-transform"><img src="/logo.svg" alt="" className="h-9 w-9 [@media(max-height:500px)]:h-7 [@media(max-height:500px)]:w-7 rounded-full bg-white p-1" /></button>
           <span className="truncate">{store.name}</span>
         </h1>
         {pending > 0 && <span className="bg-amber-300 text-stone-800 text-sm font-bold rounded-full px-3 py-1 shrink-0">⏳ รอส่ง {pending}</span>}
@@ -96,8 +96,8 @@ export default function Shop({ store, reload }) {
       <nav className="bg-white border-t-2 border-stone-200 grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
         {tabs.map(([k, icon, label]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={'relative h-20 flex flex-col items-center justify-center text-lg font-semibold ' + (tab === k ? 'text-emerald-700 bg-emerald-50' : 'text-stone-500')}>
-            <span className="text-3xl">{icon}</span>{label}
+            className={'relative h-20 [@media(max-height:500px)]:h-11 flex flex-col [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:gap-2 items-center justify-center text-lg [@media(max-height:500px)]:text-base font-semibold ' + (tab === k ? 'text-emerald-700 bg-emerald-50' : 'text-stone-500')}>
+            <span className="text-3xl [@media(max-height:500px)]:text-xl">{icon}</span>{label}
             {k === 'sell' && tab !== 'sell' && cart.length > 0 && (
               <span className="absolute top-2 right-[30%] bg-rose-500 text-white text-sm rounded-full min-w-6 h-6 px-1 flex items-center justify-center">{sumQty(cart)}</span>
             )}
