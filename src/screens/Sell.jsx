@@ -89,7 +89,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex gap-2 overflow-x-auto px-4 pt-3 pb-2 [@media(max-height:500px)]:pt-1 [@media(max-height:500px)]:pb-1 shrink-0">
+      <div className="shrink-0 flex flex-col [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:items-center"><div className="flex gap-2 overflow-x-auto [@media(max-height:500px)]:flex-1 [@media(max-height:500px)]:min-w-0 [@media(max-height:500px)]:shrink px-4 pt-3 pb-2 [@media(max-height:500px)]:pt-1 [@media(max-height:500px)]:pb-1 shrink-0">
         {cats.map((c) => (
           <button key={c} onClick={() => setCat(c)}
             className={'shrink-0 px-5 h-12 [@media(max-height:500px)]:h-9 rounded-full text-lg [@media(max-height:500px)]:text-base font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
@@ -101,7 +101,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
         <button onClick={() => { setSort((s) => !s); setHot(null) }} disabled={expired} className={'shrink-0 px-3 h-10 [@media(max-height:500px)]:h-8 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 [@media(max-height:500px)]:pt-1 [@media(max-height:500px)]:pb-2">
+      </div><div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 [@media(max-height:500px)]:pt-1 [@media(max-height:500px)]:pb-2">
         {list.length === 0 ? <Empty icon="📦" text="ยังไม่มีสินค้า ไปเพิ่มที่เมนู “สินค้า”" /> : (
           <div className={'grid gap-2 ' + (big ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7')}>
             {list.map((p, i) => {
