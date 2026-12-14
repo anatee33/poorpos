@@ -89,19 +89,19 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex gap-2 overflow-x-auto px-4 pt-3 pb-2 shrink-0">
+      <div className="flex gap-2 overflow-x-auto px-4 pt-3 pb-2 [@media(max-height:500px)]:pt-1 [@media(max-height:500px)]:pb-1 shrink-0">
         {cats.map((c) => (
           <button key={c} onClick={() => setCat(c)}
-            className={'shrink-0 px-5 h-12 rounded-full text-lg font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
+            className={'shrink-0 px-5 h-12 [@media(max-height:500px)]:h-9 rounded-full text-lg [@media(max-height:500px)]:text-base font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
         ))}
       </div>
-      <div className="flex items-center justify-end gap-2 px-4 pb-2 shrink-0">
+      <div className="flex items-center justify-end gap-2 px-4 pb-2 [@media(max-height:500px)]:pb-1 shrink-0">
         {sort ? <span className="flex-1 min-w-0 text-sm text-stone-600">แตะเลือก แล้วกดปุ่มลูกศร (เรียงในหมวดนี้)</span> : <span className="flex-1" />}
-        {!sort && <button onClick={toggleBig} className="shrink-0 px-3 h-10 rounded-full text-sm border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>}
-        <button onClick={() => { setSort((s) => !s); setHot(null) }} disabled={expired} className={'shrink-0 px-3 h-10 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
+        {!sort && <button onClick={toggleBig} className="shrink-0 px-3 h-10 [@media(max-height:500px)]:h-8 rounded-full text-sm border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>}
+        <button onClick={() => { setSort((s) => !s); setHot(null) }} disabled={expired} className={'shrink-0 px-3 h-10 [@media(max-height:500px)]:h-8 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4">
+      <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 [@media(max-height:500px)]:pt-1 [@media(max-height:500px)]:pb-2">
         {list.length === 0 ? <Empty icon="📦" text="ยังไม่มีสินค้า ไปเพิ่มที่เมนู “สินค้า”" /> : (
           <div className={'grid gap-2 ' + (big ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7')}>
             {list.map((p, i) => {
@@ -129,12 +129,12 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
         )}
       </div>
 
-      <div className="bg-white border-t-2 border-stone-200 p-3 flex gap-3 shrink-0">
-        <button onClick={() => setSheet(true)} disabled={!count} className="flex-1 h-16 rounded-2xl border-2 border-stone-300 text-left px-4 disabled:opacity-50">
+      <div className="bg-white border-t-2 border-stone-200 p-3 [@media(max-height:500px)]:p-1.5 flex gap-3 shrink-0">
+        <button onClick={() => setSheet(true)} disabled={!count} className="flex-1 h-16 [@media(max-height:500px)]:h-12 rounded-2xl border-2 border-stone-300 text-left px-4 disabled:opacity-50">
           <div className="text-sm text-stone-500 whitespace-nowrap">🧺 {count} ชิ้น · แตะเพื่อดู</div>
-          <div className="text-2xl font-bold">{baht(total)}</div>
+          <div className="text-2xl [@media(max-height:500px)]:text-xl font-bold leading-tight">{baht(total)}</div>
         </button>
-        <button onClick={openPay} disabled={!count || expired} className="h-16 px-4 shrink-0 whitespace-nowrap rounded-2xl bg-emerald-600 text-white text-2xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
+        <button onClick={openPay} disabled={!count || expired} className="h-16 [@media(max-height:500px)]:h-12 px-4 shrink-0 whitespace-nowrap rounded-2xl bg-emerald-600 text-white text-2xl [@media(max-height:500px)]:text-xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
       </div>
 
       {sheet && (
