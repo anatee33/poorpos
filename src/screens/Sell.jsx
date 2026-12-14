@@ -130,11 +130,11 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
       </div>
 
       <div className="bg-white border-t-2 border-stone-200 p-3 [@media(max-height:500px)]:p-1.5 flex gap-3 shrink-0">
-        <button onClick={() => setSheet(true)} disabled={!count} className="flex-1 h-16 [@media(max-height:500px)]:h-12 rounded-2xl border-2 border-stone-300 text-left px-4 disabled:opacity-50">
+        <button onClick={() => setSheet(true)} disabled={!count} className="flex-1 h-16 [@media(max-height:500px)]:h-10 [@media(max-height:500px)]:flex [@media(max-height:500px)]:items-center [@media(max-height:500px)]:justify-between [@media(max-height:500px)]:gap-2 rounded-2xl border-2 border-stone-300 text-left px-4 disabled:opacity-50">
           <div className="text-sm text-stone-500 whitespace-nowrap">🧺 {count} ชิ้น · แตะเพื่อดู</div>
           <div className="text-2xl [@media(max-height:500px)]:text-xl font-bold leading-tight">{baht(total)}</div>
         </button>
-        <button onClick={openPay} disabled={!count || expired} className="h-16 [@media(max-height:500px)]:h-12 px-4 shrink-0 whitespace-nowrap rounded-2xl bg-emerald-600 text-white text-2xl [@media(max-height:500px)]:text-xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
+        <button onClick={openPay} disabled={!count || expired} className="h-16 [@media(max-height:500px)]:h-10 px-4 shrink-0 whitespace-nowrap rounded-2xl bg-emerald-600 text-white text-2xl [@media(max-height:500px)]:text-xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
       </div>
 
       {sheet && (
