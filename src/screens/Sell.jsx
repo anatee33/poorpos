@@ -163,19 +163,19 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
             </div>
             <div className="p-4 [@media(max-height:500px)]:p-2 border-t-2 border-stone-100 space-y-3 [@media(max-height:500px)]:space-y-1">
               {dOpen ? (
-                <div className="rounded-2xl bg-stone-50 p-3 space-y-2">
+                <div className="rounded-2xl bg-stone-50 p-3 space-y-2 [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:gap-1.5">
                   <div className="flex gap-2">
-                    <button onClick={() => { setDMode('pct'); setDVal('') }} className={'flex-1 h-11 rounded-xl border-2 text-lg font-medium ' + (dMode === 'pct' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>% เปอร์เซ็นต์</button>
-                    <button onClick={() => { setDMode('baht'); setDVal('') }} className={'flex-1 h-11 rounded-xl border-2 text-lg font-medium ' + (dMode === 'baht' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>฿ บาท</button>
+                    <button onClick={() => { setDMode('pct'); setDVal('') }} className={'flex-1 h-11 [@media(max-height:500px)]:h-9 rounded-xl border-2 text-lg [@media(max-height:500px)]:text-base font-medium ' + (dMode === 'pct' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>% เปอร์เซ็นต์</button>
+                    <button onClick={() => { setDMode('baht'); setDVal('') }} className={'flex-1 h-11 [@media(max-height:500px)]:h-9 rounded-xl border-2 text-lg [@media(max-height:500px)]:text-base font-medium ' + (dMode === 'baht' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>฿ บาท</button>
                   </div>
                   {dMode === 'pct' && (
                     <div className="flex gap-2">
                       {[5, 10, 15, 20].map((n) => (
-                        <button key={n} onClick={() => setDVal(String(n))} className="flex-1 h-11 rounded-xl bg-white border-2 border-stone-200 text-lg font-medium">{n}%</button>
+                        <button key={n} onClick={() => setDVal(String(n))} className="flex-1 h-11 [@media(max-height:500px)]:h-9 rounded-xl bg-white border-2 border-stone-200 text-lg [@media(max-height:500px)]:text-base font-medium">{n}%</button>
                       ))}
                     </div>
                   )}
-                  <div className="flex gap-2 items-center">
+                  <div className="flex gap-2 items-center [@media(max-height:500px)]:col-span-2">
                     <input value={dVal} onChange={(e) => setDVal(e.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder={dMode === 'pct' ? 'ลดกี่ %' : 'ลดกี่บาท'} className="flex-1 min-w-0 h-12 rounded-xl border-2 border-stone-200 px-3 text-lg" />
                     <button onClick={() => { setDVal(''); setDOpen(false) }} className="h-12 px-3 rounded-xl text-rose-600 bg-rose-50 text-lg">ไม่ลด</button>
                     <button onClick={() => setDOpen(false)} className="h-12 px-3 rounded-xl bg-emerald-600 text-white text-lg">ตกลง</button>
