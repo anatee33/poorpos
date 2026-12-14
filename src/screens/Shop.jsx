@@ -78,7 +78,7 @@ export default function Shop({ store, reload }) {
 
   const tabs = [['sell', '🛍️', 'ขายของ'], ['products', '📦', 'สินค้า'], ['summary', '📊', 'ยอดวันนี้']]
   return (
-    <div className="h-dvh flex flex-col bg-amber-50 text-stone-800 select-none">
+    <div className="h-dvh [@media(min-width:768px)_and_(min-height:600px)]:fixed [@media(min-width:768px)_and_(min-height:600px)]:inset-0 [@media(min-width:768px)_and_(min-height:600px)]:h-auto flex flex-col bg-amber-50 text-stone-800 select-none">
       <header className="bg-emerald-600 text-white px-4 py-3 [@media(max-height:500px)]:py-1 flex justify-between items-center shadow">
         <h1 className="text-2xl [@media(max-height:500px)]:text-lg font-bold truncate flex items-center gap-2">
           <button onClick={onLogo} aria-label="รีเฟรช" className="shrink-0 active:scale-90 transition-transform"><img src="/logo.svg" alt="" className="h-9 w-9 [@media(max-height:500px)]:h-7 [@media(max-height:500px)]:w-7 rounded-full bg-white p-1" /></button>
