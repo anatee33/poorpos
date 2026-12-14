@@ -76,6 +76,7 @@ export default function Summary({ say, store, reload }) {
   const [nameBusy, setNameBusy] = useState(false)
   const [showShop, setShowShop] = useState(true)
   const [shareBusy, setShareBusy] = useState(false)
+  const [preview, setPreview] = useState(null)
   const refresh = async () => { setLoading(true); await Promise.all([load(), new Promise((r) => setTimeout(r, 400))]); setLoading(false) }
   const today = bkk()
 
@@ -176,13 +177,24 @@ export default function Summary({ say, store, reload }) {
     setShareBusy(true)
     try {
       const blob = await makeShareCard({ shopName: store.name, showShop, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills })
-      const r = await shareCard(blob, 'poorpos-' + today + '.png')
-      if (r === 'downloaded') say('บันทึกรูปแล้ว')
-      else if (r === 'shared') say('แชร์รูปแล้ว')
+      setPreview({ blob, url: URL.createObjectURL(blob) })
     } catch {
       say('สร้างรูปไม่สำเร็จ')
     }
     setShareBusy(false)
+  }
+
+  const closePreview = () => {
+    if (preview) URL.revokeObjectURL(preview.url)
+    setPreview(null)
+  }
+
+  const sendShare = async () => {
+    const r = await shareCard(preview.blob, 'poorpos-' + today + '.png')
+    if (r === 'cancel') return
+    closePreview()
+    if (r === 'downloaded') say('บันทึกรูปแล้ว')
+    else say('แชร์รูปแล้ว')
   }
 
   // โชว์รหัสกู้คืนใหม่เต็มจอ (ครั้งเดียว) ทับหน้านี้จนกว่าจะกดไปต่อ
@@ -383,6 +395,19 @@ export default function Summary({ say, store, reload }) {
             <input placeholder="ชื่อร้านใหม่" maxLength={60} value={newName} onChange={(e) => setNewName(e.target.value)} className={inputCls} />
             <button onClick={doRename} disabled={!newName.trim() || newName.trim() === store.name || nameBusy}
               className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึกชื่อร้าน</button>
+          </div>
+        </Modal>
+      )}
+
+      {preview && (
+        <Modal>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">ตัวอย่างรูป</h2>
+              <button onClick={closePreview} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+            </div>
+            <img src={preview.url} alt="ตัวอย่างรูปยอดขาย" className="w-full max-h-[55vh] object-contain rounded-2xl bg-stone-100" />
+            <button onClick={sendShare} className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold">📤 แชร์รูปนี้</button>
           </div>
         </Modal>
       )}
