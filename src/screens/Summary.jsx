@@ -212,7 +212,7 @@ export default function Summary({ say, store, reload }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="col-span-2 relative bg-emerald-600 text-white rounded-3xl p-6">
-            <button onClick={doShare} disabled={shareBusy || row.bills === 0} className="absolute top-4 right-4 z-10 h-11 px-5 rounded-full bg-white/20 text-base font-bold active:scale-95 disabled:opacity-40">{shareBusy ? '⏳' : '📤 แชร์'}</button>
+            <button onClick={doShare} disabled={shareBusy || row.bills === 0} className="absolute top-4 right-4 z-10 h-10 px-3 rounded-full bg-white/20 text-sm font-bold active:scale-95 disabled:opacity-40">{shareBusy ? '⏳' : '📤 แชร์'}</button>
             <div className="text-xl opacity-90">💰 ขายได้วันนี้</div>
             <div className="text-6xl font-bold mt-1">{baht(row.total)}</div>
             {row.discount > 0 && <div className="text-lg opacity-90 mt-1">🏷️ ลดไป {baht(row.discount)} (ยอดนี้หักส่วนลดแล้ว)</div>}
