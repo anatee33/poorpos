@@ -401,9 +401,9 @@ export default function Summary({ say, store, reload }) {
 
 
       {preview && (
-        <div onClick={closePreview} className="fixed inset-0 z-50 bg-[#04201a]/90 backdrop-blur-md p-4">
-          <div onClick={(e) => e.stopPropagation()} className="mx-auto h-full w-full max-w-md landscape:max-w-3xl grid grid-cols-1 landscape:grid-cols-[1fr_17rem] grid-rows-[auto_minmax(0,1fr)_auto] landscape:grid-rows-[auto_auto_1fr] gap-4 landscape:gap-6">
-            <div className="landscape:col-start-2 landscape:row-start-1">
+        <div className="fixed inset-0 z-50 bg-[#04201a]/90 backdrop-blur-md p-4">
+          <div className="mx-auto h-full w-full max-w-md landscape:max-w-3xl flex flex-col justify-center gap-4 landscape:grid landscape:grid-cols-[1fr_17rem] landscape:grid-rows-[1fr_auto_auto_1fr] landscape:gap-6">
+            <div className="landscape:col-start-2 landscape:row-start-2">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-2xl landscape:text-xl whitespace-nowrap font-bold text-white">การ์ดยอดขายรายวัน</h2>
                 <button onClick={closePreview} className="h-11 w-11 shrink-0 rounded-xl bg-white/15 text-xl text-white">✕</button>
@@ -415,10 +415,10 @@ export default function Summary({ say, store, reload }) {
                 แสดงชื่อร้านบนการ์ด
               </button>
             </div>
-            <div className="min-h-0 flex items-center justify-center landscape:col-start-1 landscape:row-start-1 landscape:row-span-3">
-              <img src={preview.url} alt="ตัวอย่างการ์ดยอดขาย" className="h-[85%] w-[85%] object-contain" />
+            <div className="min-h-0 flex items-center justify-center landscape:col-start-1 landscape:row-start-1 landscape:row-span-4">
+              <img src={preview.url} alt="ตัวอย่างการ์ดยอดขาย" className="mx-auto w-[85%] max-h-[60vh] landscape:h-[85%] landscape:max-h-none object-contain" />
             </div>
-            <button onClick={sendShare} className="h-16 landscape:h-14 landscape:col-start-2 landscape:row-start-2 rounded-2xl bg-emerald-600 text-white text-2xl landscape:text-xl font-bold">📤 แชร์การ์ดนี้</button>
+            <button onClick={sendShare} className="h-16 landscape:h-14 landscape:col-start-2 landscape:row-start-3 rounded-2xl bg-emerald-600 text-white text-2xl landscape:text-xl font-bold">📤 แชร์การ์ดนี้</button>
           </div>
         </div>
       )}
