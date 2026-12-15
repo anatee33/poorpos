@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addProduct, deleteProduct, updateProduct, addCategory, renameCategory, deleteCategory, moveProduct } from '../lib/api'
+import { addProduct, deleteProduct, updateProduct, addCategory, renameCategory, deleteCategory } from '../lib/api'
 import { baht, toSatang } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
 
@@ -32,11 +32,8 @@ export default function Products({ store, products, setProducts, expired, say, r
   const [catBusy, setCatBusy] = useState(false)
   const [renaming, setRenaming] = useState(null)
   const [rName, setRName] = useState('')
-  const [moving, setMoving] = useState(false)
   const [delAsk, setDelAsk] = useState(null)
-  const [hot, setHot] = useState(null)
-  const [sort, setSort] = useState(false)
-  const cat = store.categories.includes(category) ? category : store.categories[0]; const shown = [...store.categories, ''].flatMap((c) => { const l = products.filter((p) => (c === '' ? !store.categories.includes(p.category) : p.category === c)); return l.length ? [{ h: c, l }, ...l.map((p, i) => ({ p, i, l }))] : [] })
+  const cat = store.categories.includes(category) ? category : store.categories[0]; const shown = [...store.categories, ''].flatMap((c) => { const l = products.filter((p) => (c === '' ? !store.categories.includes(p.category) : p.category === c)); return l.length ? [{ h: c, l }, ...l.map((p) => ({ p }))] : [] })
   const editOk = eName.trim() && Number(ePrice) > 0 && !expired
   const valid = name.trim() && Number(price) > 0 && !expired
   const catOk = catName.trim().length > 0 && !expired && !catBusy
@@ -61,7 +58,7 @@ export default function Products({ store, products, setProducts, expired, say, r
     }
   }
 
-    const remove = (p) => setDelAsk({ kind: 'product', p })
+  const remove = (p) => setDelAsk({ kind: 'product', p })
   const doRemove = async (p) => {
     try {
       await deleteProduct(p.id)
@@ -69,26 +66,6 @@ export default function Products({ store, products, setProducts, expired, say, r
     } catch (e) {
       say('ลบไม่สำเร็จ: ' + e.message)
     }
-  }
-
-  const move = async (id, dir, nbId) => {
-    setMoving(true)
-    setHot(id)
-    try {
-      await moveProduct(id, dir, nbId)
-      setProducts((ps) => {
-        const a = [...ps]
-        const k = a.findIndex((x) => x.id === id)
-        const m = a.findIndex((x) => x.id === nbId)
-        if (k < 0 || m < 0 || m >= a.length) return ps
-        const t = a[k]; a[k] = a[m]; a[m] = t
-        return a
-      })
-      setTimeout(() => document.getElementById('prod-' + id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150)
-    } catch (e) {
-      say('ย้ายไม่สำเร็จ: ' + e.message)
-    }
-    setMoving(false)
   }
 
   const openEdit = (p) => { setEditing(p); setEName(p.name); setEPrice(String(p.price / 100)); setEIcon(p.icon); setECat(p.category || '') }
@@ -135,7 +112,7 @@ export default function Products({ store, products, setProducts, expired, say, r
     setCatBusy(false)
   }
 
-    const removeCat = (c) => setDelAsk({ kind: 'cat', c })
+  const removeCat = (c) => setDelAsk({ kind: 'cat', c })
   const doRemoveCat = async (c) => {
     try {
       await deleteCategory(c)
@@ -257,27 +234,18 @@ export default function Products({ store, products, setProducts, expired, say, r
         <section className="space-y-2">
           <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="text-2xl font-bold">📦 สินค้าในร้าน ({products.length})</h2>
-            
           </div>
           <p className="text-sm text-stone-500 px-1">ลำดับนี้ตรงกับหน้าขายของ ถ้าอยากเปลี่ยนลำดับ ให้ไปเรียงที่หน้าขายของ</p>
           {products.length === 0 && <Empty icon="📦" text="ยังไม่มีสินค้า" />}
-          {shown.map(({ p, i, l, h }) => h !== undefined ? <h3 key={'h-' + h} className="text-xl font-bold text-emerald-800 pt-3 px-1">{h || 'ไม่มีหมวด'} ({l.length})</h3> : (
-            <div key={p.id} id={'prod-' + p.id} onClick={sort ? () => setHot(p.id) : undefined} className={'rounded-2xl p-3 shadow-sm flex items-center gap-3 border-2 ' + (hot === p.id ? 'bg-emerald-100 border-emerald-600 ring-4 ring-emerald-300' : sort ? 'bg-white border-dashed border-emerald-300' : 'bg-white border-transparent')}>
+          {shown.map(({ p, l, h }) => h !== undefined ? <h3 key={'h-' + h} className="text-xl font-bold text-emerald-800 pt-3 px-1">{h || 'ไม่มีหมวด'} ({l.length})</h3> : (
+            <div key={p.id} className="rounded-2xl p-3 shadow-sm flex items-center gap-3 border-2 bg-white border-transparent">
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <span className="text-4xl">{p.icon}</span>
                 <div className="flex-1 min-w-0"><div className="text-xl font-medium leading-tight line-clamp-2 break-words">{p.name}</div><div className="text-stone-500 flex gap-1"><span className="truncate">{p.category}</span><span>·</span><b className="text-emerald-700 shrink-0">{baht(p.price)}</b></div></div>
-                              </div>
+              </div>
               <div className="flex gap-2 shrink-0">
-                {sort ? (
-                  <>
-                    <button onClick={() => move(p.id, 'up', l[i - 1]?.id)} disabled={expired || moving || i === 0} className={'h-12 w-12 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (expired || i === 0 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 15l7-9 7 9z" /></svg></button>
-                    <button onClick={() => move(p.id, 'down', l[i + 1]?.id)} disabled={expired || moving || i === l.length - 1} className={'h-12 w-12 rounded-xl bg-emerald-600 text-white active:scale-95 ' + (expired || i === l.length - 1 ? 'opacity-30' : '')}><svg viewBox="0 0 24 24" className="w-6 h-6 mx-auto" fill="currentColor"><path d="M5 9l7 9 7-9z" /></svg></button>
-                  </>
-                ) : (
-                  <>
-                    <button onClick={() => openEdit(p)} disabled={expired} className="h-12 w-12 sm:w-auto sm:px-3 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">✏️<span className="hidden sm:inline"> แก้</span></button>
-                    <button onClick={() => remove(p)} disabled={expired} className="h-12 w-12 sm:w-auto sm:px-4 rounded-xl bg-rose-50 text-rose-600 text-lg disabled:opacity-40">🗑️<span className="hidden sm:inline"> ลบ</span></button>                  </>
-                )}
+                <button onClick={() => openEdit(p)} disabled={expired} className="h-12 w-12 sm:w-auto sm:px-3 rounded-xl bg-stone-100 text-stone-700 text-lg disabled:opacity-40">✏️<span className="hidden sm:inline"> แก้</span></button>
+                <button onClick={() => remove(p)} disabled={expired} className="h-12 w-12 sm:w-auto sm:px-4 rounded-xl bg-rose-50 text-rose-600 text-lg disabled:opacity-40">🗑️<span className="hidden sm:inline"> ลบ</span></button>
               </div>
             </div>
           ))}

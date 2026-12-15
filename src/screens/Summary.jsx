@@ -176,7 +176,8 @@ export default function Summary({ say, store, reload }) {
   const doShare = async () => {
     setShareBusy(true)
     try {
-      const blob = await buildCard(true); setShowShop(true)
+      setShowShop(true)
+      const blob = await buildCard(true)
       setPreview({ blob, url: URL.createObjectURL(blob) })
     } catch {
       say('สร้างรูปไม่สำเร็จ')
@@ -184,7 +185,21 @@ export default function Summary({ say, store, reload }) {
     setShareBusy(false)
   }
 
-  const buildCard = (show) => makeShareCard({ shopName: store.name, showShop: show, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills }); const toggleShop = async () => { const next = !showShop; setShowShop(next); try { const blob = await buildCard(next); if (preview) URL.revokeObjectURL(preview.url); setPreview({ blob, url: URL.createObjectURL(blob) }) } catch { say('สร้างรูปไม่สำเร็จ') } }; const closePreview = () => {
+  const buildCard = (show) => makeShareCard({ shopName: store.name, showShop: show, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills })
+
+  const toggleShop = async () => {
+    const next = !showShop
+    setShowShop(next)
+    try {
+      const blob = await buildCard(next)
+      if (preview) URL.revokeObjectURL(preview.url)
+      setPreview({ blob, url: URL.createObjectURL(blob) })
+    } catch {
+      say('สร้างรูปไม่สำเร็จ')
+    }
+  }
+
+  const closePreview = () => {
     if (preview) URL.revokeObjectURL(preview.url)
     setPreview(null)
   }
@@ -247,10 +262,8 @@ export default function Summary({ say, store, reload }) {
           </div>
         </div>
 
-        
-
         {top.length > 0 && (
-        <section className="bg-white rounded-3xl p-5 shadow-sm">
+          <section className="bg-white rounded-3xl p-5 shadow-sm">
             <h2 className="text-2xl font-bold mb-3">🔥 ขายดีวันนี้</h2>
             {top.map((t, i) => (
               <div key={t.name} className="flex items-center gap-3 py-2 text-lg">
@@ -306,7 +319,7 @@ export default function Summary({ say, store, reload }) {
           ))}
         </section>
 
-                <section className="bg-white rounded-3xl p-5 shadow-sm">
+        <section className="bg-white rounded-3xl p-5 shadow-sm">
           <h2 className="text-2xl font-bold mb-2">✏️ ชื่อร้าน</h2>
           <p className="text-stone-600 mb-3">ชื่อร้านที่แสดงมุมซ้ายบนของหน้าจอ</p>
           <button onClick={openName} className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold">แก้ชื่อร้าน</button>
@@ -398,7 +411,6 @@ export default function Summary({ say, store, reload }) {
           </div>
         </Modal>
       )}
-
 
       {preview && (
         <div className="fixed inset-0 z-50 bg-[#04201a]/90 backdrop-blur-md p-4">
