@@ -318,9 +318,9 @@ export default function Summary({ say, store, reload }) {
         </section>
 
         <section className="bg-white rounded-3xl p-5 shadow-sm">
-          <h2 className="text-2xl font-bold mb-2">⬇️ เก็บบิลไว้เอง</h2>
-          <p className="text-stone-600 mb-3">ระบบเก็บบิลเต็มย้อนหลัง 35 วัน หลังจากนั้นเหลือแต่ยอดสรุปรายวัน ดาวน์โหลดเป็นไฟล์ที่เปิดใน Excel ได้</p>
-          <a href="/api/export" download className="flex items-center justify-center w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold">ดาวน์โหลดบิล 35 วัน (CSV)</a>
+          <h2 className="text-2xl font-bold mb-2">⬇️ บิลย้อนหลัง 35 วัน</h2>
+          <p className="text-stone-600 mb-3">รายละเอียดบิล โหลดไว้เปิดใน Excel ได้</p>
+          <a href="/api/export" download className="flex items-center justify-center w-full h-14 rounded-2xl bg-emerald-600 text-white text-xl font-bold">ดาวน์โหลดบิล</a>
         </section>
 
         <section className="space-y-2">
