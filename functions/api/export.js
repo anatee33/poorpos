@@ -22,6 +22,8 @@ export async function onRequestGet({ request, env }) {
   if (!store) return json({ error: 'no_store' }, 404)
 
   const now = Date.now()
+  // เริ่มที่เที่ยงคืนเวลาไทย เพื่อให้เลขบิลของแต่ละวันนับครบและคงที่
+  const since = Math.floor((now + TZ) / DAY) * DAY - TZ - KEEP_DAYS * DAY
   try {
     const { results } = await env.DB.prepare(
       `SELECT id, created_at, items, total, discount, pay, voided_at
@@ -29,18 +31,23 @@ export async function onRequestGet({ request, env }) {
        WHERE store_id = ?1 AND created_at >= ?2
        ORDER BY created_at
        LIMIT ?3`
-    ).bind(store.id, now - KEEP_DAYS * DAY, MAX_ROWS).all()
+    ).bind(store.id, since, MAX_ROWS).all()
 
-      const lines = [['วันที่เวลา', 'เลขบิล', 'รายการ', 'ยอดสุทธิ(บาท)', 'ส่วนลด(บาท)', 'วิธีจ่าย', 'สถานะ'].map(cell).join(',')]
+    const lines = [['วันที่เวลา', 'เลขบิล', 'รายการ', 'ยอดสุทธิ(บาท)', 'ส่วนลด(บาท)', 'วิธีจ่าย', 'สถานะ'].map(cell).join(',')]
+    const seq = {}
     for (const b of results) {
+      const t = when(b.created_at)
+      const d = t.slice(0, 10).replace(/-/g, '')
+      seq[d] = (seq[d] || 0) + 1
+      const no = d + '-' + String(seq[d]).padStart(3, '0')
       let names = ''
       try {
         names = JSON.parse(b.items).map((x) => x.n + ' x' + x.q).join(', ')
       } catch {}
       lines.push(
         [
-          when(b.created_at),
-          b.id,
+          t,
+          no,
           names,
           baht(b.total),
           baht(b.discount || 0),
