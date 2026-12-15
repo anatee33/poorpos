@@ -72,8 +72,10 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
     order[b] = c
     setMoving(true)
     try {
+      setCat(c)
       await reorderCategories(order)
       await reload()
+      setTimeout(() => document.getElementById('cat-' + c)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }), 150)
     } catch (e) {
       say('ย้ายหมวดไม่สำเร็จ: ' + e.message)
     }
@@ -111,7 +113,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
     <div className="h-full flex flex-col">
       <div className="shrink-0 flex flex-col [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:items-center"><div className="flex gap-2 overflow-x-auto [@media(max-height:500px)]:flex-1 [@media(max-height:500px)]:min-w-0 [@media(max-height:500px)]:shrink px-4 pt-3 pb-2 [@media(max-height:500px)]:pt-1 [@media(max-height:500px)]:pb-1 shrink-0">
         {cats.map((c) => sort && c !== 'ทั้งหมด' ? (
-          <span key={c} className={'shrink-0 flex items-center rounded-full border-2 h-12 [@media(max-height:500px)]:h-9 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>
+          <span key={c} id={'cat-' + c} className={'shrink-0 flex items-center rounded-full border-2 h-12 [@media(max-height:500px)]:h-9 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>
             <button onClick={() => moveCat(c, 'left')} disabled={moving || cats.indexOf(c) === 1} className="h-full pl-3 pr-1 disabled:opacity-30"><svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M15 5l-9 7 9 7z" /></svg></button>
             <button onClick={() => setCat(c)} className="px-1 text-lg [@media(max-height:500px)]:text-base font-medium">{c}</button>
             <button onClick={() => moveCat(c, 'right')} disabled={moving || cats.indexOf(c) === cats.length - 1} className="h-full pl-1 pr-3 disabled:opacity-30"><svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M9 5l9 7-9 7z" /></svg></button>
