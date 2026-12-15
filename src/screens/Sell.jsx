@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { postSale, moveProduct } from '../lib/api'
+import { postSale, moveProduct, reorderCategories } from '../lib/api'
 import { baht, sumTotal, sumQty } from '../lib/money'
 import { Empty, Modal } from './ui'
 import PayModal from './PayModal'
@@ -60,6 +60,26 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
     setMoving(false)
   }
 
+  const moveCat = async (c, dir) => {
+    const vis = store.categories.filter((x) => products.some((p) => p.category === x))
+    const i = vis.indexOf(c)
+    const nb = vis[dir === 'left' ? i - 1 : i + 1]
+    if (!nb) return
+    const order = [...store.categories]
+    const a = order.indexOf(c)
+    const b = order.indexOf(nb)
+    order[a] = nb
+    order[b] = c
+    setMoving(true)
+    try {
+      await reorderCategories(order)
+      await reload()
+    } catch (e) {
+      say('ย้ายหมวดไม่สำเร็จ: ' + e.message)
+    }
+    setMoving(false)
+  }
+
   const face = (p) => (
     <>
       <span className={(big ? 'text-6xl py-2 ' : 'text-4xl py-1 ') + 'leading-none'}>{p.icon}</span>
@@ -90,13 +110,19 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
   return (
     <div className="h-full flex flex-col">
       <div className="shrink-0 flex flex-col [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:items-center"><div className="flex gap-2 overflow-x-auto [@media(max-height:500px)]:flex-1 [@media(max-height:500px)]:min-w-0 [@media(max-height:500px)]:shrink px-4 pt-3 pb-2 [@media(max-height:500px)]:pt-1 [@media(max-height:500px)]:pb-1 shrink-0">
-        {cats.map((c) => (
+        {cats.map((c) => sort && c !== 'ทั้งหมด' ? (
+          <span key={c} className={'shrink-0 flex items-center rounded-full border-2 h-12 [@media(max-height:500px)]:h-9 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>
+            <button onClick={() => moveCat(c, 'left')} disabled={moving || cats.indexOf(c) === 1} className="h-full pl-3 pr-1 disabled:opacity-30"><svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M15 5l-9 7 9 7z" /></svg></button>
+            <button onClick={() => setCat(c)} className="px-1 text-lg [@media(max-height:500px)]:text-base font-medium">{c}</button>
+            <button onClick={() => moveCat(c, 'right')} disabled={moving || cats.indexOf(c) === cats.length - 1} className="h-full pl-1 pr-3 disabled:opacity-30"><svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M9 5l9 7-9 7z" /></svg></button>
+          </span>
+        ) : (
           <button key={c} onClick={() => setCat(c)}
             className={'shrink-0 px-5 h-12 [@media(max-height:500px)]:h-9 rounded-full text-lg [@media(max-height:500px)]:text-base font-medium border-2 ' + (cat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-stone-200 text-stone-600')}>{c}</button>
         ))}
       </div>
       <div className="flex items-center justify-end gap-2 px-4 pb-2 [@media(max-height:500px)]:pb-1 shrink-0">
-        {sort ? <span className="flex-1 min-w-0 text-sm text-stone-600">แตะเลือก แล้วกดปุ่มลูกศร (เรียงในหมวดนี้)</span> : <span className="flex-1" />}
+        {sort ? <span className="flex-1 min-w-0 text-sm text-stone-600">เรียงหมวดที่แถบบน · แตะสินค้าแล้วกดลูกศร (เรียงในหมวดนี้)</span> : <span className="flex-1" />}
         {!sort && <button onClick={toggleBig} className="shrink-0 px-3 h-10 [@media(max-height:500px)]:h-8 rounded-full text-sm border-2 border-stone-200 bg-white text-stone-600">{big ? '🔍 ปกติ' : '🔍 เล็ก'}</button>}
         <button onClick={() => { setSort((s) => !s); setHot(null) }} disabled={expired} className={'shrink-0 px-3 h-10 [@media(max-height:500px)]:h-8 rounded-full text-sm border-2 disabled:opacity-40 ' + (sort ? 'bg-emerald-600 text-white border-emerald-600' : 'border-stone-200 bg-white text-stone-600')}>{sort ? '✅ เสร็จ' : '↕️ เรียง'}</button>
       </div>

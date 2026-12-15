@@ -84,3 +84,20 @@ export async function onRequestDelete({ request, env }) {
     return json({ error: 'db_error' }, 500)
   }
 }
+// จัดลำดับหมวดใหม่ ส่ง { order: [ชื่อหมวด...] } ต้องมีชื่อครบเท่าเดิม ไม่เพิ่ม ไม่ลด
+export async function onRequestPut({ request, env }) {
+  const s = await getStore(request, env)
+  if (!s) return json({ error: 'unauthorized' }, 401)
+  let b
+  try { b = await request.json() } catch { return json({ error: 'bad_json' }, 400) }
+  const order = Array.isArray(b.order) ? b.order.map(cleanName) : []
+  const same = order.length === s.cats.length && new Set(order).size === order.length && order.every((c) => s.cats.includes(c))
+  if (!same) return json({ error: 'bad_order' }, 400)
+  try {
+    await save(env, s.id, order)
+    return json({ categories: order })
+  } catch (e) {
+    console.error(e)
+    return json({ error: 'db_error' }, 500)
+  }
+}
