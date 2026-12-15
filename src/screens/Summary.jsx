@@ -401,11 +401,11 @@ export default function Summary({ say, store, reload }) {
 
 
       {preview && (
-        <div onClick={closePreview} className="fixed inset-0 z-50 bg-[#04201a]/80 p-4">
-          <div onClick={(e) => e.stopPropagation()} className="mx-auto h-full w-full max-w-md landscape:max-w-3xl grid grid-cols-1 landscape:grid-cols-[1fr_15rem] grid-rows-[auto_minmax(0,1fr)_auto] landscape:grid-rows-[auto_auto_1fr] gap-4 landscape:gap-6">
+        <div onClick={closePreview} className="fixed inset-0 z-50 bg-[#04201a]/90 backdrop-blur-md p-4">
+          <div onClick={(e) => e.stopPropagation()} className="mx-auto h-full w-full max-w-md landscape:max-w-3xl grid grid-cols-1 landscape:grid-cols-[1fr_17rem] grid-rows-[auto_minmax(0,1fr)_auto] landscape:grid-rows-[auto_auto_1fr] gap-4 landscape:gap-6">
             <div className="landscape:col-start-2 landscape:row-start-1">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-2xl font-bold text-white">การ์ดยอดขายรายวัน</h2>
+                <h2 className="text-2xl landscape:text-xl whitespace-nowrap font-bold text-white">การ์ดยอดขายรายวัน</h2>
                 <button onClick={closePreview} className="h-11 w-11 shrink-0 rounded-xl bg-white/15 text-xl text-white">✕</button>
               </div>
               <button onClick={toggleShop} className="mt-1 flex items-center gap-2 text-[13px] text-[#AFC0B7]">
@@ -415,8 +415,8 @@ export default function Summary({ say, store, reload }) {
                 แสดงชื่อร้านบนการ์ด
               </button>
             </div>
-            <div className="min-h-0 landscape:col-start-1 landscape:row-start-1 landscape:row-span-3">
-              <img src={preview.url} alt="ตัวอย่างการ์ดยอดขาย" className="h-full w-full object-contain" />
+            <div className="min-h-0 flex items-center justify-center landscape:col-start-1 landscape:row-start-1 landscape:row-span-3">
+              <img src={preview.url} alt="ตัวอย่างการ์ดยอดขาย" className="h-[85%] w-[85%] object-contain" />
             </div>
             <button onClick={sendShare} className="h-16 landscape:h-14 landscape:col-start-2 landscape:row-start-2 rounded-2xl bg-emerald-600 text-white text-2xl landscape:text-xl font-bold">📤 แชร์การ์ดนี้</button>
           </div>
