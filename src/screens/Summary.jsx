@@ -176,7 +176,7 @@ export default function Summary({ say, store, reload }) {
   const doShare = async () => {
     setShareBusy(true)
     try {
-      const blob = await makeShareCard({ shopName: store.name, showShop, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills })
+      const blob = await buildCard(true); setShowShop(true)
       setPreview({ blob, url: URL.createObjectURL(blob) })
     } catch {
       say('สร้างรูปไม่สำเร็จ')
@@ -184,7 +184,7 @@ export default function Summary({ say, store, reload }) {
     setShareBusy(false)
   }
 
-  const closePreview = () => {
+  const buildCard = (show) => makeShareCard({ shopName: store.name, showShop: show, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills }); const toggleShop = async () => { const next = !showShop; setShowShop(next); try { const blob = await buildCard(next); if (preview) URL.revokeObjectURL(preview.url); setPreview({ blob, url: URL.createObjectURL(blob) }) } catch { say('สร้างรูปไม่สำเร็จ') } }; const closePreview = () => {
     if (preview) URL.revokeObjectURL(preview.url)
     setPreview(null)
   }
@@ -399,17 +399,28 @@ export default function Summary({ say, store, reload }) {
         </Modal>
       )}
 
+
       {preview && (
-        <Modal>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold">การ์ดยอดขายรายวัน</h2>
-              <button onClick={closePreview} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
+        <div onClick={closePreview} className="fixed inset-0 z-50 bg-[#04201a]/80 p-4">
+          <div onClick={(e) => e.stopPropagation()} className="mx-auto h-full w-full max-w-md landscape:max-w-3xl grid grid-cols-1 landscape:grid-cols-[1fr_15rem] grid-rows-[auto_minmax(0,1fr)_auto] landscape:grid-rows-[auto_auto_1fr] gap-4 landscape:gap-6">
+            <div className="landscape:col-start-2 landscape:row-start-1">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-2xl font-bold text-white">การ์ดยอดขายรายวัน</h2>
+                <button onClick={closePreview} className="h-11 w-11 shrink-0 rounded-xl bg-white/15 text-xl text-white">✕</button>
+              </div>
+              <button onClick={toggleShop} className="mt-1 flex items-center gap-2 text-[13px] text-[#AFC0B7]">
+                <span className={'relative inline-block h-5 w-9 rounded-full transition-colors ' + (showShop ? 'bg-emerald-500' : 'bg-white/25')}>
+                  <span className={'absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ' + (showShop ? 'left-[18px]' : 'left-0.5')} />
+                </span>
+                แสดงชื่อร้านบนการ์ด
+              </button>
             </div>
-            <img src={preview.url} alt="ตัวอย่างรูปยอดขาย" className="w-full max-h-[45vh] object-contain rounded-2xl bg-stone-100" />
-            <button onClick={sendShare} className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold">📤 แชร์การ์ดนี้</button>
+            <div className="min-h-0 landscape:col-start-1 landscape:row-start-1 landscape:row-span-3">
+              <img src={preview.url} alt="ตัวอย่างการ์ดยอดขาย" className="h-full w-full object-contain" />
+            </div>
+            <button onClick={sendShare} className="h-16 landscape:h-14 landscape:col-start-2 landscape:row-start-2 rounded-2xl bg-emerald-600 text-white text-2xl landscape:text-xl font-bold">📤 แชร์การ์ดนี้</button>
           </div>
-        </Modal>
+        </div>
       )}
 
       {delOpen && (
