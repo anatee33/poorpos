@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getSummary, voidSale, deleteStore, createRecovery, setPin as sendPin, updateStore } from '../lib/api'
+import { getSummary, getMonthly, voidSale, deleteStore, createRecovery, setPin as sendPin, updateStore } from '../lib/api'
 import { baht } from '../lib/money'
 import { Empty, Modal, inputCls } from './ui'
 import RecoveryCode from './RecoveryCode'
 import { makeShareCard, shareCard } from '../lib/shareCard'
 
 const bkk = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })
+
+const monthName = (m) => new Date(m + '-01T00:00:00+07:00').toLocaleDateString('th-TH', { month: 'short', year: 'numeric' })
 
 const DAILY_LIMIT = 320
 const WARN_AT = 256
@@ -77,8 +79,23 @@ export default function Summary({ say, store, reload }) {
   const [showShop, setShowShop] = useState(true)
   const [shareBusy, setShareBusy] = useState(false)
   const [preview, setPreview] = useState(null)
-  const refresh = async () => { setLoading(true); await Promise.all([load(), new Promise((r) => setTimeout(r, 400))]); setLoading(false) }
+  const [tab, setTab] = useState('week')
+  const [months, setMonths] = useState(null)
+  const [monthsBusy, setMonthsBusy] = useState(false)
+  const refresh = async () => { setLoading(true); await Promise.all([load(), tab === 'month' ? fetchMonths() : null, new Promise((r) => setTimeout(r, 400))]); setLoading(false) }
   const today = bkk()
+  const thisMonth = today.slice(0, 7)
+
+  const fetchMonths = async () => {
+    setMonthsBusy(true)
+    try {
+      setMonths(await getMonthly())
+    } catch {
+      say('โหลดยอดรายเดือนไม่สำเร็จ')
+    }
+    setMonthsBusy(false)
+  }
+  const openMonths = () => { setTab('month'); fetchMonths() }
 
   const load = useCallback(async () => {
     try {
@@ -276,9 +293,23 @@ export default function Summary({ say, store, reload }) {
         )}
 
         <section className="bg-white rounded-3xl p-5 shadow-sm">
-          <h2 className="text-2xl font-bold mb-3">📅 7 วันล่าสุด</h2>
-          {week.length === 0 && <div className="text-stone-400">ยังไม่มียอดขาย</div>}
-          {[...week].reverse().map((r) => (
+          <div className="flex gap-2 mb-3">
+            <button onClick={() => setTab('week')} className={'flex-1 h-12 rounded-full text-lg font-bold ' + (tab === 'week' ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-stone-600')}>📅 7 วันล่าสุด</button>
+            <button onClick={openMonths} className={'flex-1 h-12 rounded-full text-lg font-bold ' + (tab === 'month' ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-stone-600')}>รายเดือน</button>
+          </div>
+          {tab === 'month' && monthsBusy && !months && <div className="text-stone-400">กำลังโหลด…</div>}
+          {tab === 'month' && months && months.length === 0 && <div className="text-stone-400">ยังไม่มียอดขาย</div>}
+          {tab === 'month' && months && months.map((r) => (
+            <div key={r.m} className="flex justify-between items-center py-2 text-lg border-b border-stone-100 last:border-0">
+              <span>
+                {monthName(r.m)}
+                {r.m === thisMonth && <span className="block text-sm text-stone-400">เดือนนี้ (ยังไม่ครบเดือน)</span>}
+              </span>
+              <span><span className="text-stone-400 mr-3">{r.bills} บิล</span><b>{baht(r.total)}</b></span>
+            </div>
+          ))}
+          {tab === 'week' && week.length === 0 && <div className="text-stone-400">ยังไม่มียอดขาย</div>}
+          {tab === 'week' && [...week].reverse().map((r) => (
             <div key={r.day} className="flex justify-between py-2 text-lg border-b border-stone-100 last:border-0">
               <span>{new Date(r.day + 'T00:00:00+07:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
               <span><span className="text-stone-400 mr-3">{r.bills} บิล</span><b>{baht(r.total)}</b></span>

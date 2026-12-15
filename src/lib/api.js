@@ -48,5 +48,6 @@ export const moveProduct = (id, dir, withId) =>
 
 export const postSale = (sale) => req('/api/sales', { method: 'POST', body: JSON.stringify(sale) })
 export const getSummary = () => req('/api/summary')
+export const getMonthly = () => req('/api/monthly').then((d) => d.months)
 export const voidSale = (id, created_at, pin) =>
   req('/api/void-sale', { method: 'POST', body: JSON.stringify({ id, created_at, pin }) })
