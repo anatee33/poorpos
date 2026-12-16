@@ -46,8 +46,8 @@ export default function Login() {
           <h1 className="text-5xl font-extrabold text-stone-900 md:text-6xl">Poor <span className="text-emerald-700">POS</span></h1>
           <p className="mt-3 text-2xl font-bold text-stone-800 md:text-3xl">ระบบขายของง่ายๆ ที่ไม่ธรรมดา</p>
           <p className="mt-2 text-xl font-semibold text-emerald-900">ใช้งานง่าย ไม่ต้องติดตั้ง</p>
-          <div className="mx-auto mt-8 flex max-w-sm flex-col items-center">
-            <div className="mb-4 origin-top scale-[1.4]"><button onClick={loginWithGoogle} className="gsi-material-button">
+          <div className="mx-auto mt-6 flex max-w-sm flex-col items-center">
+            <div className="mb-2 origin-center scale-[1.4]"><button onClick={loginWithGoogle} className="gsi-material-button">
               <div className="gsi-material-button-state"></div>
               <div className="gsi-material-button-content-wrapper">
                 <div className="gsi-material-button-icon">
