@@ -3,7 +3,7 @@ import { postSale, moveProduct, reorderCategories } from '../lib/api'
 import { baht, sumTotal, sumQty } from '../lib/money'
 import { Empty, Modal } from './ui'
 import PayModal from './PayModal'
-import { queue, isNet } from '../lib/queue'
+import { queue, isNet } from '../lib/queue'; import ProductIcon from '../lib/ProductIcon'
 
 export default function Sell({ store, products, setProducts, cart, setCart, expired, say, reload, onQueued }) {
   const [cat, setCat] = useState('ทั้งหมด')
@@ -84,7 +84,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
 
   const face = (p) => (
     <>
-      <span className={(big ? 'text-6xl py-2 ' : 'text-4xl py-1 ') + 'leading-none'}>{p.icon}</span>
+      <ProductIcon v={p.icon} className={(big ? 'text-6xl py-2 ' : 'text-4xl py-1 ') + 'leading-none'} />
       <span className={(big ? 'text-lg ' : 'text-sm ') + 'font-medium text-center leading-tight line-clamp-2 break-words w-full'}>{p.name}</span>
       <span className={(big ? 'text-2xl ' : 'text-lg ') + 'font-bold text-emerald-700'}>{baht(p.price)}</span>
     </>
@@ -178,7 +178,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
             <div className="flex-1 overflow-y-auto px-4 [@media(max-height:500px)]:col-start-1 [@media(max-height:500px)]:row-start-2 [@media(max-height:500px)]:min-h-0">
               {cart.map((x) => (
                 <div key={x.i} className="flex items-center gap-3 py-3 border-b border-stone-100">
-                  <span className="text-4xl">{x.icon}</span>
+                  <ProductIcon v={x.icon} className="text-4xl" />
                   <div className="flex-1 min-w-0">
                     <div className="text-lg font-medium truncate">{x.n}</div>
                     <div className="text-stone-500">{baht(x.p)} × {x.q} = <b className="text-stone-800">{baht(x.p * x.q)}</b></div>

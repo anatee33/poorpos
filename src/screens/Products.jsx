@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { addProduct, deleteProduct, updateProduct, addCategory, renameCategory, deleteCategory } from '../lib/api'
 import { baht, toSatang } from '../lib/money'
-import { Empty, Modal, inputCls } from './ui'
+import { Empty, Modal, inputCls } from './ui'; import ProductIcon from '../lib/ProductIcon'
 
 const ICONS = [
-  '💧','🥤','☕','🧋','🍵',
-  '🥛','🧊','🍺','🥃','🍜',
+  '💧','🥤','☕','🍹','🍵',
+  '🥛','🍧','🍺','🥃','🍜',
   '🍚','🍞','🍦','🥗','🍰',
-  '🍕','🍔','🍎','🎁','⭐',
+  '🍕','🍔','🍎','🎁','⭐','#1','#2','#3','#4','#5','#6','#7','#8','#9','#10',
 ]
 
 const CAT_ERR = {
@@ -153,7 +153,7 @@ export default function Products({ store, products, setProducts, expired, say, r
             <div className="grid grid-cols-5 gap-2">
               {ICONS.map((ic) => (
                 <button key={ic} onClick={() => setEIcon(ic)}
-                  className={'h-12 rounded-xl text-2xl border-2 ' + (eIcon === ic ? 'border-emerald-500 bg-emerald-50' : 'border-transparent bg-stone-50')}>{ic}</button>
+                  className={'h-12 rounded-xl text-2xl border-2 ' + (eIcon === ic ? 'border-emerald-500 bg-emerald-50' : 'border-transparent bg-stone-50')}><ProductIcon v={ic} /></button>
               ))}
             </div>
             <button onClick={saveEdit} disabled={!editOk || eBusy}
@@ -206,11 +206,11 @@ export default function Products({ store, products, setProducts, expired, say, r
           <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
             {ICONS.map((ic) => (
               <button key={ic} onClick={() => setIcon(ic)}
-                className={'h-14 rounded-xl text-3xl border-2 ' + (icon === ic ? 'border-emerald-500 bg-emerald-50' : 'border-transparent bg-stone-50')}>{ic}</button>
+                className={'h-14 rounded-xl text-3xl border-2 ' + (icon === ic ? 'border-emerald-500 bg-emerald-50' : 'border-transparent bg-stone-50')}><ProductIcon v={ic} /></button>
             ))}
           </div>
           <button onClick={add} disabled={!valid || busy} className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold active:scale-95 disabled:bg-stone-300">
-            {valid ? 'เพิ่ม ' + icon + ' ' + name + ' ' + baht(toSatang(price)) : 'กรอกชื่อและราคาก่อนนะ'}
+            {valid ? 'เพิ่ม ' + (icon.startsWith('#') ? '' : icon + ' ') + name + ' ' + baht(toSatang(price)) : 'กรอกชื่อและราคาก่อนนะ'}
           </button>
         </section>
 
@@ -242,7 +242,7 @@ export default function Products({ store, products, setProducts, expired, say, r
           {shown.map(({ p, l, h }) => h !== undefined ? <h3 key={'h-' + h} className="text-xl font-bold text-emerald-800 pt-3 px-1">{h || 'ไม่มีหมวด'} ({l.length})</h3> : (
             <div key={p.id} className="rounded-2xl p-3 shadow-sm flex items-center gap-3 border-2 bg-white border-transparent">
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <span className="text-4xl">{p.icon}</span>
+                <ProductIcon v={p.icon} className="text-4xl" />
                 <div className="flex-1 min-w-0"><div className="text-xl font-medium leading-tight line-clamp-2 break-words">{p.name}</div><div className="text-stone-500 flex gap-1"><span className="truncate">{p.category}</span><span>·</span><b className="text-emerald-700 shrink-0">{baht(p.price)}</b></div></div>
               </div>
               <div className="flex gap-2 shrink-0">
