@@ -156,7 +156,7 @@ export default function Products({ store, products, setProducts, expired, say, r
                   className={'h-12 rounded-xl text-2xl border-2 ' + (eIcon === ic ? 'border-emerald-500 bg-emerald-50' : 'border-transparent bg-stone-50')}><ProductIcon v={ic} /></button>
               ))}
             </div>
-            <button onClick={saveEdit} disabled={!editOk || eBusy}
+            <button onClick={saveEdit} disabled={!editOk || eBusy} style={{ position: 'sticky', bottom: 0, boxShadow: '0 -16px 0 0 #fff' }}
               className="w-full h-16 rounded-2xl bg-emerald-600 text-white text-2xl font-bold disabled:bg-stone-300">บันทึก</button>
           </div>
         </Modal>
