@@ -2,26 +2,28 @@ import { loginWithGoogle } from '../lib/api'
 import './googleButton.css'
 
 const PROS = [
-  { i: '🌐', t: 'เปิดในเบราว์เซอร์ ไม่ต้องติดตั้ง', s: 'ใช้ได้ทั้งคอม มือถือ และแท็บเล็ต' },
-  { i: '💵', t: 'คิดเงินทอนให้อัตโนมัติ', s: 'มีระบบรับเงินสดและ QR พร้อมเพย์' },
-  { i: '📶', t: 'เน็ตหลุดขายต่อได้', s: 'เน็ตกลับมา บิลส่งขึ้นระบบเอง' },
-  { i: '📊', t: 'สรุปยอดขาย', s: 'รายวันและรายเดือน' },
-  { i: '📱', t: 'ใช้ได้หลายเครื่องพร้อมกัน', s: 'เช็กยอดร้านได้จากทุกที่' },
-  { i: '🏷️', t: 'ตั้งเมนู ราคา และหมวดเองได้', s: 'เหมาะกับร้านทุกประเภท' },
-  { i: '📥', t: 'ระบบเก็บบิลย้อนหลัง 35\u00a0วัน', s: 'โหลดเก็บไว้เปิดใน Excel ได้' },
+  { i: '🌐', t: 'เปิดในเบราว์เซอร์ / ไม่ต้องติดตั้ง', s: 'ใช้ได้ทั้งคอม มือถือ/ และแท็บเล็ต' },
+  { i: '💵', t: 'คิดเงินทอนอัตโนมัติ', s: 'มีระบบรับเงินสด / และ QR พร้อมเพย์' },
+  { i: '📶', t: 'เน็ตหลุดขายต่อได้', s: 'เน็ตกลับมาบิลส่งขึ้นระบบ' },
+  { i: '📊', t: 'ระบบสรุปยอดขาย', s: 'รายวันและรายเดือน' },
+  { i: '📱', t: 'ใช้ได้หลายเครื่อง/พร้อมกัน', s: 'เช็กยอดขายได้จากทุกที่' },
+  { i: '🏷️', t: 'ตั้งเมนู ราคา /และหมวดเองได้', s: 'เหมาะกับร้านทุกประเภท' },
+  { i: '📥', t: 'เก็บบิลย้อนหลัง 35\u00a0วัน', s: 'โหลดไว้เปิดใน Excel ได้' },
   { i: '🔄', t: 'ต่ออายุด้วยตัวเองเท่านั้น', s: 'ไม่มีการตัดเงินอัตโนมัติ' },
 ]
 
 const CONS = [
-  { i: '🔑', t: 'สมัครและล็อกอินได้เฉพาะอีเมล Google เท่านั้น' },
-  { i: '📋', t: 'รองรับสูงสุด 320 บิลต่อวัน' },
+  { i: '🔑', t: 'สมัครและล็อกอิน / เฉพาะอีเมล Google เท่านั้น' },
+  { i: '📋', t: 'รองรับสูงสุด / 320 บิลต่อวัน' },
   { i: '📦', t: 'ไม่มีระบบสต็อกสินค้า' },
   { i: '🖨️', t: 'ไม่รองรับการเชื่อมต่อเครื่องพิมพ์ใบเสร็จ' },
   { i: '🏦', t: 'ไม่มีระบบตรวจสอบการโอนเงิน', s: 'ต้องเช็กในแอปธนาคารเอง' },
   { i: '📄', t: 'ไม่รองรับใบกำกับภาษี' },
-  { i: '🕒', t: 'หลัง 35\u00a0วัน รายละเอียดบิลจะถูกลบ', s: 'เหลือยอดรวมรายเดือน' },
-  { i: '💳', t: 'ต่ออายุผ่าน QR พร้อมเพย์ช่องทางเดียว' },
+  { i: '🕒', t: 'หลัง 35\u00a0วัน / รายละเอียดบิลจะถูกลบ', s: 'คงเหลือยอดรวมรายเดือน' },
+  { i: '💳', t: 'ต่ออายุผ่าน QR พร้อมเพย์ / ช่องทางเดียว' },
 ]
+const Ph = ({ text }) => text.split('/').map((x, i) => <span key={i}>{i > 0 && ' '}<span className="inline-block">{x.trim()}</span></span>)
+
 
 export default function Login() {
   return (
@@ -45,7 +47,7 @@ export default function Login() {
           <p className="mt-3 text-2xl font-bold text-stone-800 md:text-3xl">ระบบขายของง่ายๆ ที่ไม่ธรรมดา</p>
           <p className="mt-2 text-xl font-semibold text-emerald-900">ใช้งานง่าย ไม่ต้องติดตั้ง</p>
           <div className="mx-auto mt-8 flex max-w-sm flex-col items-center">
-            <button onClick={loginWithGoogle} className="gsi-material-button">
+            <div className="mb-4 origin-top scale-[1.4]"><button onClick={loginWithGoogle} className="gsi-material-button">
               <div className="gsi-material-button-state"></div>
               <div className="gsi-material-button-content-wrapper">
                 <div className="gsi-material-button-icon">
@@ -60,7 +62,7 @@ export default function Login() {
                 <span className="gsi-material-button-contents">Sign in with Google</span>
                 <span style={{ display: 'none' }}>Sign in with Google</span>
               </div>
-            </button>
+            </button></div>
             <p className="mt-2 text-sm text-stone-700">ใช้บัญชี Google เข้าสู่ระบบ</p>
             <p className="mt-4 text-sm text-stone-700">ขณะนี้เปิดให้ใช้เฉพาะผู้ใช้เดิม ยังไม่เปิดรับร้านใหม่</p>
           </div>
@@ -72,8 +74,8 @@ export default function Login() {
           {PROS.map((p) => (
             <div key={p.t} className="rounded-3xl border-2 border-emerald-100 bg-white p-4 text-center shadow-sm">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl">{p.i}</div>
-              <p className="mt-3 text-sm font-medium text-stone-700 md:text-base">{p.t}</p>
-              <p className="mt-1 text-xs text-stone-500 md:text-sm">{p.s}</p>
+              <p className="mt-3 text-sm font-medium text-stone-700 md:text-lg"><Ph text={p.t} /></p>
+              <p className="mt-1 text-xs text-stone-500 md:text-[15px]"><Ph text={p.s} /></p>
             </div>
           ))}
         </div>
@@ -90,7 +92,7 @@ export default function Login() {
               <div key={c.t} className="flex gap-3 rounded-2xl border-2 border-yellow-200 bg-white p-3">
                 <span className="text-2xl">{c.i}</span>
                 <div>
-                  <p className="text-stone-700">{c.t}</p>
+                  <p className="text-stone-700"><Ph text={c.t} /></p>
                   {c.s && <p className="text-sm text-stone-500">{c.s}</p>}
                 </div>
               </div>
