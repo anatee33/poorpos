@@ -159,7 +159,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
 
       <div className="bg-white border-t-2 border-stone-200 p-3 [@media(max-height:500px)]:p-1.5 flex gap-3 shrink-0">
         <button onClick={() => setSheet(true)} disabled={!count} className="flex-1 h-16 [@media(max-height:500px)]:h-10 [@media(max-height:500px)]:flex [@media(max-height:500px)]:items-center [@media(max-height:500px)]:justify-between [@media(max-height:500px)]:gap-2 rounded-2xl border-2 border-stone-300 text-left px-4 disabled:opacity-50">
-          <div className="text-sm text-stone-500 whitespace-nowrap">🧺 {count} ชิ้น · แตะเพื่อดู</div>
+          <div className="text-sm text-stone-500 whitespace-nowrap">🛒 {count} ชิ้น · แตะเพื่อดู</div>
           <div className="text-2xl [@media(max-height:500px)]:text-xl font-bold leading-tight">{baht(total)}</div>
         </button>
         <button onClick={openPay} disabled={!count || expired} className="h-16 [@media(max-height:500px)]:h-10 px-4 shrink-0 whitespace-nowrap rounded-2xl bg-emerald-600 text-white text-2xl [@media(max-height:500px)]:text-xl font-bold active:scale-95 disabled:bg-stone-300">💵 ชำระเงิน</button>
@@ -169,7 +169,7 @@ export default function Sell({ store, products, setProducts, cart, setCart, expi
         <div className="fixed inset-0 z-40 bg-black/40 flex items-end" onClick={() => setSheet(false)}>
           <div className="bg-white w-full max-h-[85dvh] [@media(max-height:500px)]:max-h-[96dvh] [@media(max-height:500px)]:h-[96dvh] [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-2 [@media(max-height:500px)]:grid-rows-[auto_1fr] rounded-t-3xl flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 [@media(max-height:500px)]:py-1 [@media(max-height:500px)]:col-span-2 border-b-2 border-stone-100">
-              <h2 className="text-2xl font-bold">🧺 ตะกร้า</h2>
+              <h2 className="text-2xl font-bold">🛒 ตะกร้า</h2>
               <div className="flex gap-2">
               <button onClick={() => setClearAsk(true)} className="h-11 px-4 rounded-xl text-rose-600 bg-rose-50 text-lg">ล้าง</button>
                 <button onClick={() => setSheet(false)} className="h-11 w-11 rounded-xl bg-stone-100 text-xl">✕</button>
