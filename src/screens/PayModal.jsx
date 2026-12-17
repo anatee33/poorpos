@@ -15,7 +15,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
   const [qr, setQr] = useState('')
   const [editId, setEditId] = useState(false)
   const [ppId, setPpId] = useState('')
-  const r = toSatang(recv || 0); const sel = (satang) => recv !== '' && Math.round(r) === satang
+  const r = toSatang(recv || 0); const sel = (satang) => recv !== '' && Math.round(r) === satang; const stick = { position: 'sticky', bottom: 12, boxShadow: '0 -16px 0 0 #fff, 0 12px 0 0 #fff' }
   const enough = r >= total
   const notes = [20, 50, 100, 500, 1000].filter((n) => n * 100 > total).slice(0, 3)
   const hasId = !!store.promptpay_id && !editId
@@ -94,7 +94,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
                     : <div className="text-xl [@media(max-height:500px)]:text-lg font-bold text-rose-600">เงินยังไม่พอ ขาดอีก {baht(total - r)}</div>}
                 </div>
               )}
-              <button onClick={() => finish(r, 0)} disabled={!enough || busy} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button>
+              <button onClick={() => finish(r, 0)} disabled={!enough || busy} style={stick} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button>
             </>
           )}
 
@@ -110,7 +110,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
             <div className="space-y-3 [@media(max-height:500px)]:space-y-1 text-center">
               {qr ? <img src={qr} alt="QR พร้อมเพย์" className="mx-auto w-48 h-48 [@media(max-height:500px)]:w-36 [@media(max-height:500px)]:h-36" /> : <div className="h-48 [@media(max-height:500px)]:h-36 flex items-center justify-center text-stone-400">กำลังสร้าง QR…</div>}
               <p className="text-stone-500 [@media(max-height:500px)]:text-xs [@media(max-height:500px)]:leading-tight">ให้ลูกค้าสแกนและโอน แล้วเช็กว่าเงินเข้าในแอปธนาคารของร้านก่อนกดยืนยัน</p>
-              <button onClick={() => finish(total, 1)} disabled={busy || !qr} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-2xl [@media(max-height:500px)]:text-xl font-bold disabled:bg-stone-300">✔ ได้รับเงินแล้ว ยืนยันการขาย</button>
+              <button onClick={() => finish(total, 1)} disabled={busy || !qr} style={stick} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-2xl [@media(max-height:500px)]:text-xl font-bold disabled:bg-stone-300">✔ ได้รับเงินแล้ว ยืนยันการขาย</button>
               <button onClick={() => { setPpId(''); setEditId(true) }} className="text-stone-500 underline">เปลี่ยนเลขพร้อมเพย์</button>
             </div>
           )}
