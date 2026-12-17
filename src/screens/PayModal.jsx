@@ -15,7 +15,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
   const [qr, setQr] = useState('')
   const [editId, setEditId] = useState(false)
   const [ppId, setPpId] = useState('')
-  const r = toSatang(recv || 0); const sel = (satang) => recv !== '' && Math.round(r) === satang; const stick = { position: 'sticky', bottom: 12, boxShadow: '0 -8px 0 0 #fff, 0 12px 0 0 #fff' }
+  const r = toSatang(recv || 0); const sel = (satang) => recv !== '' && Math.round(r) === satang; const stick = { position: 'sticky', bottom: 0, boxShadow: '0 -8px 0 0 #fff, 0 20px 0 0 #fff' }
   const enough = r >= total
   const fitBig = (s) => (s.length <= 6 ? 'text-5xl' : s.length === 7 ? 'text-4xl' : 'text-3xl')
   const fitSm = (s) => (s.length <= 5 ? 'text-3xl' : s.length <= 7 ? 'text-2xl' : s.length <= 8 ? 'text-xl' : 'text-sm')
