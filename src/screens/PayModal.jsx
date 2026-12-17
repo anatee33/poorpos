@@ -15,7 +15,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
   const [qr, setQr] = useState('')
   const [editId, setEditId] = useState(false)
   const [ppId, setPpId] = useState('')
-  const r = toSatang(recv || 0)
+  const r = toSatang(recv || 0); const sel = (satang) => recv !== '' && Math.round(r) === satang
   const enough = r >= total
   const notes = [20, 50, 100, 500, 1000].filter((n) => n * 100 > total).slice(0, 4)
   const hasId = !!store.promptpay_id && !editId
@@ -82,8 +82,8 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
           {mode === 'cash' && (
             <>
               <div className="grid grid-cols-3 gap-2">
-                <button onClick={() => setRecv(String(total / 100))} className="h-16 [@media(max-height:500px)]:h-12 rounded-xl bg-emerald-600 text-white text-xl font-bold">พอดี</button>
-                {notes.map((n) => <button key={n} onClick={() => setRecv(String(n))} className="h-16 [@media(max-height:500px)]:h-12 rounded-xl bg-white border-2 border-stone-300 text-2xl [@media(max-height:500px)]:text-xl font-bold">{n}</button>)}
+                <button onClick={() => setRecv(String(total / 100))} className={'h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 text-xl font-bold ' + (sel(total) ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-emerald-50 border-emerald-300 text-emerald-700')}>พอดี</button>
+                {notes.map((n) => <button key={n} onClick={() => setRecv(String(n))} className={'h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 text-2xl [@media(max-height:500px)]:text-xl font-bold ' + (sel(n * 100) ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-300')}>{n}</button>)}
               </div>
               <input type="number" inputMode="decimal" placeholder="หรือพิมพ์จำนวนเงิน" value={recv} onChange={(e) => setRecv(e.target.value)}
                 className="w-full h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 border-stone-300 px-4 text-3xl [@media(max-height:500px)]:text-2xl text-center font-bold focus:border-emerald-500 outline-none" />
