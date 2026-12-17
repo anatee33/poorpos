@@ -15,10 +15,10 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
   const [qr, setQr] = useState('')
   const [editId, setEditId] = useState(false)
   const [ppId, setPpId] = useState('')
-  const r = toSatang(recv || 0); const sel = (satang) => recv !== '' && Math.round(r) === satang; const stick = { position: 'sticky', bottom: 12, boxShadow: '0 -16px 0 0 #fff, 0 12px 0 0 #fff' }
+  const r = toSatang(recv || 0); const sel = (satang) => recv !== '' && Math.round(r) === satang; const stick = { position: 'sticky', bottom: 12, boxShadow: '0 -8px 0 0 #fff, 0 12px 0 0 #fff' }
   const enough = r >= total
   const fitBig = (s) => (s.length <= 6 ? 'text-5xl' : s.length === 7 ? 'text-4xl' : 'text-3xl')
-  const fitSm = (s) => (s.length <= 5 ? 'text-3xl' : s.length <= 7 ? 'text-2xl' : 'text-xl')
+  const fitSm = (s) => (s.length <= 5 ? 'text-3xl' : s.length <= 7 ? 'text-2xl' : s.length <= 8 ? 'text-xl' : 'text-sm')
   const totalStr = String(baht(total))
   const changeStr = recv === '' ? '—' : String(baht(Math.abs(r - total)))
   const notes = [20, 50, 100, 500, 1000].filter((n) => n * 100 > total).slice(0, 3)
@@ -80,7 +80,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
           <div className="flex gap-2 [@media(max-height:500px)]:flex-col">
             <div className="flex-[65] min-w-0 [@media(max-height:500px)]:flex-none bg-emerald-50 rounded-2xl p-4 [@media(max-height:500px)]:p-2 text-center"><div className="text-lg [@media(max-height:500px)]:text-base text-stone-600">ต้องจ่าย</div><div className={'whitespace-nowrap font-bold text-emerald-700 [@media(max-height:500px)]:text-4xl ' + fitBig(totalStr)}>{totalStr}</div></div>
             {mode === 'cash' && (
-              <div className={'flex-[35] min-w-0 [@media(max-height:500px)]:flex-none rounded-2xl p-2 text-center ' + (recv === '' ? 'bg-amber-50' : enough ? 'bg-amber-100' : 'bg-rose-100')}>
+              <div className={'flex-[35] min-w-0 overflow-hidden [@media(max-height:500px)]:flex-none rounded-2xl p-2 text-center flex flex-col justify-center ' + (recv === '' ? 'bg-amber-50' : enough ? 'bg-amber-100' : 'bg-rose-100')}>
                 <div className="text-sm text-stone-600">{recv !== '' && !enough ? 'ขาดอีก' : 'เงินทอน'}</div>
                 <div className={'whitespace-nowrap font-bold [@media(max-height:500px)]:text-3xl ' + (recv === '' ? 'text-amber-300' : enough ? 'text-amber-700' : 'text-rose-600') + ' ' + fitSm(changeStr)}>{changeStr}</div>
               </div>
@@ -94,11 +94,11 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
           {mode === 'cash' && (
             <>
               <div className="flex gap-2">
-                <button onClick={() => setRecv(String(total / 100))} className={'flex-1 h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 text-xl font-bold ' + (sel(total) ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-emerald-50 border-emerald-300 text-emerald-700')}>พอดี</button>
-                {notes.map((n) => <button key={n} onClick={() => setRecv(String(n))} className={'flex-1 h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 text-2xl [@media(max-height:500px)]:text-xl font-bold ' + (sel(n * 100) ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-300')}>{n}</button>)}
+                <button onClick={() => setRecv(String(total / 100))} className={'flex-1 h-14 [@media(max-height:500px)]:h-12 rounded-xl border-2 text-xl font-bold ' + (sel(total) ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-emerald-50 border-emerald-300 text-emerald-700')}>พอดี</button>
+                {notes.map((n) => <button key={n} onClick={() => setRecv(String(n))} className={'flex-1 h-14 [@media(max-height:500px)]:h-12 rounded-xl border-2 text-2xl [@media(max-height:500px)]:text-xl font-bold ' + (sel(n * 100) ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-300')}>{n}</button>)}
               </div>
-              <input type="number" inputMode="decimal" placeholder="หรือพิมพ์จำนวนเงิน" value={recv} onChange={(e) => setRecv(e.target.value)}
-                className="w-full h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 border-stone-300 px-4 text-3xl [@media(max-height:500px)]:text-2xl text-center font-bold focus:border-emerald-500 outline-none" />
+              <input type="number" inputMode="decimal" placeholder="หรือพิมพ์จำนวนเงิน" value={recv} onChange={(e) => { if (e.target.value.length <= 7) setRecv(e.target.value) }}
+                className="w-full h-14 [@media(max-height:500px)]:h-12 rounded-xl border-2 border-stone-300 px-4 text-3xl [@media(max-height:500px)]:text-2xl text-center font-bold focus:border-emerald-500 outline-none" />
               <button onClick={() => finish(r, 0)} disabled={!enough || busy} style={stick} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button>
             </>
           )}
