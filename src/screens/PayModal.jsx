@@ -87,14 +87,14 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
               </div>
               <input type="number" inputMode="decimal" placeholder="หรือพิมพ์จำนวนเงิน" value={recv} onChange={(e) => setRecv(e.target.value)}
                 className="w-full h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 border-stone-300 px-4 text-3xl [@media(max-height:500px)]:text-2xl text-center font-bold focus:border-emerald-500 outline-none" />
-              {recv !== '' && (
-                <div className={'rounded-2xl p-4 [@media(max-height:500px)]:p-2 text-center ' + (enough ? 'bg-amber-100' : 'bg-rose-100')}>
+              <div style={stick} className="space-y-2 bg-white">{recv !== '' && (
+                <div className={'rounded-2xl px-4 py-2 [@media(max-height:500px)]:py-1 text-center ' + (enough ? 'bg-amber-100' : 'bg-rose-100')}>
                   {enough
-                    ? <><div className="text-lg [@media(max-height:500px)]:text-sm text-stone-600">เงินทอน</div><div className="text-5xl [@media(max-height:500px)]:text-3xl font-bold text-amber-700">{baht(r - total)}</div></>
+                    ? <><div className="text-lg [@media(max-height:500px)]:text-sm text-stone-600">เงินทอน</div><div className="text-4xl [@media(max-height:500px)]:text-2xl font-bold text-amber-700">{baht(r - total)}</div></>
                     : <div className="text-xl [@media(max-height:500px)]:text-lg font-bold text-rose-600">เงินยังไม่พอ ขาดอีก {baht(total - r)}</div>}
                 </div>
               )}
-              <button onClick={() => finish(r, 0)} disabled={!enough || busy} style={stick} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button>
+              <button onClick={() => finish(r, 0)} disabled={!enough || busy} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button></div>
             </>
           )}
 
