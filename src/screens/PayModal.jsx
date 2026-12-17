@@ -17,6 +17,10 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
   const [ppId, setPpId] = useState('')
   const r = toSatang(recv || 0); const sel = (satang) => recv !== '' && Math.round(r) === satang; const stick = { position: 'sticky', bottom: 12, boxShadow: '0 -16px 0 0 #fff, 0 12px 0 0 #fff' }
   const enough = r >= total
+  const fitBig = (s) => (s.length <= 6 ? 'text-5xl' : s.length === 7 ? 'text-4xl' : 'text-3xl')
+  const fitSm = (s) => (s.length <= 5 ? 'text-3xl' : s.length <= 7 ? 'text-2xl' : 'text-xl')
+  const totalStr = String(baht(total))
+  const changeStr = recv === '' ? '—' : String(baht(Math.abs(r - total)))
   const notes = [20, 50, 100, 500, 1000].filter((n) => n * 100 > total).slice(0, 3)
   const hasId = !!store.promptpay_id && !editId
   const idOk = /^(\d{10}|\d{13}|\d{15})$/.test(ppId)
@@ -73,7 +77,15 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
       <div className="space-y-4 [@media(max-height:500px)]:space-y-0 [@media(max-height:500px)]:grid [@media(max-height:500px)]:grid-cols-[2fr_3fr] [@media(max-height:500px)]:gap-4">
         <div className="space-y-4 [@media(max-height:500px)]:space-y-2">
           <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">รับเงิน</h2><button onClick={onClose} className="h-11 w-11 [@media(max-height:500px)]:h-9 [@media(max-height:500px)]:w-9 rounded-xl bg-stone-100 text-xl">✕</button></div>
-          <div className="bg-emerald-50 rounded-2xl p-4 [@media(max-height:500px)]:p-2 text-center"><div className="text-lg [@media(max-height:500px)]:text-base text-stone-600">ต้องจ่าย</div><div className="text-5xl [@media(max-height:500px)]:text-4xl font-bold text-emerald-700">{baht(total)}</div></div>
+          <div className="flex gap-2 [@media(max-height:500px)]:flex-col">
+            <div className="flex-[65] min-w-0 [@media(max-height:500px)]:flex-none bg-emerald-50 rounded-2xl p-4 [@media(max-height:500px)]:p-2 text-center"><div className="text-lg [@media(max-height:500px)]:text-base text-stone-600">ต้องจ่าย</div><div className={'whitespace-nowrap font-bold text-emerald-700 [@media(max-height:500px)]:text-4xl ' + fitBig(totalStr)}>{totalStr}</div></div>
+            {mode === 'cash' && (
+              <div className={'flex-[35] min-w-0 [@media(max-height:500px)]:flex-none rounded-2xl p-2 text-center ' + (recv === '' ? 'bg-amber-50' : enough ? 'bg-amber-100' : 'bg-rose-100')}>
+                <div className="text-sm text-stone-600">{recv !== '' && !enough ? 'ขาดอีก' : 'เงินทอน'}</div>
+                <div className={'whitespace-nowrap font-bold [@media(max-height:500px)]:text-3xl ' + (recv === '' ? 'text-amber-300' : enough ? 'text-amber-700' : 'text-rose-600') + ' ' + fitSm(changeStr)}>{changeStr}</div>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="space-y-4 [@media(max-height:500px)]:space-y-2">
@@ -87,14 +99,7 @@ export default function PayModal({ store, total, onClose, onConfirm, reload, say
               </div>
               <input type="number" inputMode="decimal" placeholder="หรือพิมพ์จำนวนเงิน" value={recv} onChange={(e) => setRecv(e.target.value)}
                 className="w-full h-16 [@media(max-height:500px)]:h-12 rounded-xl border-2 border-stone-300 px-4 text-3xl [@media(max-height:500px)]:text-2xl text-center font-bold focus:border-emerald-500 outline-none" />
-              <div style={stick} className="space-y-2 bg-white">{recv !== '' && (
-                <div className={'rounded-2xl px-4 py-2 [@media(max-height:500px)]:py-1 text-center ' + (enough ? 'bg-amber-100' : 'bg-rose-100')}>
-                  {enough
-                    ? <><div className="text-lg [@media(max-height:500px)]:text-sm text-stone-600">เงินทอน</div><div className="text-4xl [@media(max-height:500px)]:text-2xl font-bold text-amber-700">{baht(r - total)}</div></>
-                    : <div className="text-xl [@media(max-height:500px)]:text-lg font-bold text-rose-600">เงินยังไม่พอ ขาดอีก {baht(total - r)}</div>}
-                </div>
-              )}
-              <button onClick={() => finish(r, 0)} disabled={!enough || busy} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button></div>
+              <button onClick={() => finish(r, 0)} disabled={!enough || busy} style={stick} className="w-full h-20 [@media(max-height:500px)]:h-14 rounded-2xl bg-emerald-600 text-white text-3xl [@media(max-height:500px)]:text-2xl font-bold disabled:bg-stone-300">✔ ยืนยันการขาย</button>
             </>
           )}
 
