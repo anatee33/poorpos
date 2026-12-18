@@ -202,7 +202,7 @@ export default function Summary({ say, store, reload }) {
     setShareBusy(false)
   }
 
-  const buildCard = async (show, per = period) => { if (per !== 'month') return makeShareCard({ shopName: store.name, showShop: show, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills }); const list = await getMonthly(); setMonths(list); const r = list.find((x) => x.m === thisMonth) || { bills: 0, total: 0, qr_total: 0 }; const best = Math.max(...list.map((x) => x.total)); return makeShareCard({ shopName: store.name, showShop: show, total: r.total, qr: r.qr_total, discount: 0, bills: r.bills, month: thisMonth, trophy: list.length > 1 && r.total > 0 && r.total === best }) }
+  const buildCard = async (show, per = period) => { if (per !== 'month') return makeShareCard({ shopName: store.name, showShop: show, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills, trophy: row.total > 0 && row.total === bestDay }); const list = await getMonthly(); setMonths(list); const r = list.find((x) => x.m === thisMonth) || { bills: 0, total: 0, qr_total: 0 }; const best = Math.max(...list.map((x) => x.total)); return makeShareCard({ shopName: store.name, showShop: show, total: r.total, qr: r.qr_total, discount: 0, bills: r.bills, month: thisMonth, trophy: list.length > 1 && r.total > 0 && r.total === best }) }
 
   const toggleShop = async () => {
     const next = !showShop
