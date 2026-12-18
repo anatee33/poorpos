@@ -39,7 +39,7 @@ export default function Shop({ store, reload }) {
           await postSale(row)
         } catch (e) {
           if (isNet(e)) break
-          if (e.message === 'daily_limit') {
+          if (e.message === 'daily_limit' || /^bad_/.test(e.message)) {
             await queue.remove(row.id)
             dropped++
           }
@@ -48,7 +48,7 @@ export default function Shop({ store, reload }) {
         await queue.remove(row.id)
       }
     } catch {}
-    if (dropped > 0) say('มี ' + dropped + ' บิลเกินเพดานของวันนั้น จึงไม่ถูกบันทึก')
+    if (dropped > 0) say('มี ' + dropped + ' บิลไม่ถูกบันทึก (เกินเพดานของวันนั้น หรือข้อมูลบิลไม่ถูกต้อง)')
     countPending()
   }, [countPending])
 
