@@ -78,7 +78,7 @@ export default function Summary({ say, store, reload }) {
   const [nameBusy, setNameBusy] = useState(false)
   const [showShop, setShowShop] = useState(true)
   const [shareBusy, setShareBusy] = useState(false)
-  const [preview, setPreview] = useState(null)
+  const [preview, setPreview] = useState(null); const [period, setPeriod] = useState('day')
   const [tab, setTab] = useState('week')
   const [months, setMonths] = useState(null)
   const [monthsBusy, setMonthsBusy] = useState(false)
@@ -193,8 +193,8 @@ export default function Summary({ say, store, reload }) {
   const doShare = async () => {
     setShareBusy(true)
     try {
-      setShowShop(true)
-      const blob = await buildCard(true)
+      setShowShop(true); setPeriod('day')
+      const blob = await buildCard(true, 'day')
       setPreview({ blob, url: URL.createObjectURL(blob) })
     } catch {
       say('สร้างรูปไม่สำเร็จ')
@@ -202,7 +202,7 @@ export default function Summary({ say, store, reload }) {
     setShareBusy(false)
   }
 
-  const buildCard = (show) => makeShareCard({ shopName: store.name, showShop: show, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills })
+  const buildCard = async (show, per = period) => { if (per !== 'month') return makeShareCard({ shopName: store.name, showShop: show, total: row.total, qr: row.qr_total, discount: row.discount, bills: row.bills }); const list = await getMonthly(); setMonths(list); const r = list.find((x) => x.m === thisMonth) || { bills: 0, total: 0, qr_total: 0 }; const best = Math.max(...list.map((x) => x.total)); return makeShareCard({ shopName: store.name, showShop: show, total: r.total, qr: r.qr_total, discount: 0, bills: r.bills, month: thisMonth, trophy: list.length > 1 && r.total > 0 && r.total === best }) }
 
   const toggleShop = async () => {
     const next = !showShop
@@ -216,13 +216,13 @@ export default function Summary({ say, store, reload }) {
     }
   }
 
-  const closePreview = () => {
+  const switchPeriod = async (per) => { if (per === period) return; try { const blob = await buildCard(showShop, per); setPeriod(per); if (preview) URL.revokeObjectURL(preview.url); setPreview({ blob, url: URL.createObjectURL(blob) }) } catch { say('สร้างรูปไม่สำเร็จ') } }; const closePreview = () => {
     if (preview) URL.revokeObjectURL(preview.url)
     setPreview(null)
   }
 
   const sendShare = async () => {
-    const r = await shareCard(preview.blob, 'poorpos-' + today + '.png')
+    const r = await shareCard(preview.blob, 'poorpos-' + (period === 'month' ? thisMonth : today) + '.png')
     if (r === 'cancel') return
     closePreview()
     if (r === 'downloaded') say('บันทึกรูปแล้ว')
@@ -448,10 +448,10 @@ export default function Summary({ say, store, reload }) {
           <div className="mx-auto h-full w-full max-w-md landscape:max-w-3xl flex flex-col justify-center gap-4 landscape:grid landscape:grid-cols-[1fr_17rem] landscape:grid-rows-[1fr_auto_auto_1fr] landscape:gap-6">
             <div className="landscape:col-start-2 landscape:row-start-2">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-2xl landscape:text-xl whitespace-nowrap font-bold text-white">การ์ดยอดขายรายวัน</h2>
+                <h2 className="text-2xl landscape:text-xl whitespace-nowrap font-bold text-white">{period === 'month' ? 'การ์ดยอดขายรายเดือน' : 'การ์ดยอดขายรายวัน'}</h2>
                 <button onClick={closePreview} className="h-11 w-11 shrink-0 rounded-xl bg-white/15 text-xl text-white">✕</button>
               </div>
-              <button onClick={toggleShop} className="mt-1 flex items-center gap-2 text-[13px] text-[#AFC0B7]">
+              <div className="mt-2 flex gap-2"><button onClick={() => switchPeriod('day')} className={'h-9 px-4 rounded-full text-sm font-bold ' + (period === 'day' ? 'bg-emerald-500 text-white' : 'bg-white/15 text-[#AFC0B7]')}>รายวัน</button><button onClick={() => switchPeriod('month')} className={'h-9 px-4 rounded-full text-sm font-bold ' + (period === 'month' ? 'bg-emerald-500 text-white' : 'bg-white/15 text-[#AFC0B7]')}>รายเดือน</button></div><button onClick={toggleShop} className="mt-2 flex items-center gap-2 text-[13px] text-[#AFC0B7]">
                 <span className={'relative inline-block h-5 w-9 rounded-full transition-colors ' + (showShop ? 'bg-emerald-500' : 'bg-white/25')}>
                   <span className={'absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ' + (showShop ? 'left-[18px]' : 'left-0.5')} />
                 </span>

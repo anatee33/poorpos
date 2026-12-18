@@ -67,13 +67,13 @@ function stat(ctx, y, label, value, valueX) {
   ctx.fillText(value, valueX * S, y * S)
 }
 
-export async function makeShareCard({ shopName, showShop, total, qr, discount, bills }) {
+export async function makeShareCard({ shopName, showShop, total, qr, discount, bills, month, trophy }) {
   const name = showShop ? String(shopName || '').trim() : ''
   const avg = bills ? Math.round(total / bills) : 0
   const cash = Math.max(0, total - qr)
   const now = new Date()
-  const weekday = now.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Asia/Bangkok' })
-  const dateText = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' })
+  const weekday = month ? new Date(month + '-01T00:00:00+07:00').toLocaleDateString('en-US', { month: 'long', timeZone: 'Asia/Bangkok' }) : now.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Asia/Bangkok' })
+  const dateText = month ? month.slice(0, 4) : now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' })
 
   const sample = name + '฿0123456789.,'
   try {
@@ -118,7 +118,7 @@ export async function makeShareCard({ shopName, showShop, total, qr, discount, b
 
   setFont(ctx, 600, 14)
   ctx.fillStyle = GREEN
-  ctx.fillText(weekday, PAD * S, 31 * S)
+  ctx.fillText(weekday, PAD * S, 31 * S); if (trophy) ctx.fillText('🏆', (PAD + textW(ctx, weekday) + 6) * S, 31 * S)
   setFont(ctx, 400, 12)
   ctx.fillStyle = LABEL
   ctx.fillText(dateText, PAD * S, 46 * S)
@@ -138,7 +138,7 @@ export async function makeShareCard({ shopName, showShop, total, qr, discount, b
 
   setFont(ctx, 400, 12)
   ctx.fillStyle = LABEL
-  ctx.fillText("Today's sales", PAD * S, labelY * S)
+  ctx.fillText(month ? 'Monthly sales' : "Today's sales", PAD * S, labelY * S)
 
   const big = baht(total)
   setFont(ctx, 700, fitSize(ctx, 700, 50, big, INNER))
