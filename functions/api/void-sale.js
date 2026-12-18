@@ -1,8 +1,7 @@
 import { json, readSession, verifyPin } from '../_lib/util.js'
+import { guardAttempt } from '../_lib/pinguard.js'
 
-// ยกเลิกบิลด้วย PIN เจ้าของร้าน ใส่ผิดครบ 5 ครั้งจะล็อก 5 นาที
-const MAX_FAILS = 5
-const LOCK_MS = 5 * 60 * 1000
+// ยกเลิกบิลด้วย PIN เจ้าของร้าน ใส่ผิดครบ 5 ครั้งจะล็อก 5 นาที (ตรรกะนับ/ล็อกอยู่ใน pinguard.js)
 
 export async function onRequestPost({ request, env }) {
   const uid = await readSession(request, env)
@@ -22,37 +21,18 @@ export async function onRequestPost({ request, env }) {
     if (!store) return json({ error: 'no_store' }, 404)
 
     const owner = await env.DB.prepare(
-      'SELECT id, pin_hash, pin_fails, pin_locked_until FROM staff WHERE store_id = ?1 AND role = 1 AND active = 1 ORDER BY id LIMIT 1'
+      'SELECT id, pin_hash FROM staff WHERE store_id = ?1 AND role = 1 AND active = 1 ORDER BY id LIMIT 1'
     ).bind(store.id).first()
     if (!owner) return json({ error: 'no_staff' }, 404)
 
-    const now = Date.now()
-    if (owner.pin_locked_until && owner.pin_locked_until > now) return json({ error: 'locked' }, 429)
-
-    // จองสิทธิ์ลอง PIN 1 ครั้งแบบอะตอมมิก (ถ้าล็อกอยู่จะไม่ได้แถวกลับมา) กันการยิงเดาพร้อมกันหลายครั้ง
-    const take = await env.DB.prepare(
-      'UPDATE staff SET pin_fails = COALESCE(pin_fails, 0) + 1 WHERE id = ?1 AND (pin_locked_until IS NULL OR pin_locked_until <= ?2) RETURNING pin_fails'
-    ).bind(owner.id, now).first()
-    if (!take) return json({ error: 'locked' }, 429)
-    if (take.pin_fails > MAX_FAILS) {
-      await env.DB.prepare('UPDATE staff SET pin_fails = 0, pin_locked_until = ?1 WHERE id = ?2')
-        .bind(now + LOCK_MS, owner.id).run()
-      return json({ error: 'locked' }, 429)
-    }
-
-    const good = await verifyPin(pin, owner.pin_hash)
-    if (!good) {
-      if (take.pin_fails >= MAX_FAILS) {
-        await env.DB.prepare('UPDATE staff SET pin_fails = 0, pin_locked_until = ?1 WHERE id = ?2')
-          .bind(now + LOCK_MS, owner.id).run()
-        return json({ error: 'locked' }, 429)
-      }
-      return json({ error: 'bad_pin' }, 403)
-    }
+    const guard = await guardAttempt(env, owner.id, 'pin', () => verifyPin(pin, owner.pin_hash))
+    if (guard === 'locked') return json({ error: 'locked' }, 429)
+    if (guard === 'bad') return json({ error: 'bad_pin' }, 403)
 
     await env.DB.prepare('UPDATE staff SET pin_fails = 0, pin_locked_until = NULL WHERE id = ?1')
       .bind(owner.id).run()
 
+    const now = Date.now()
     const r = await env.DB.prepare(
       'UPDATE sales2 SET voided_at = ?1 WHERE store_id = ?2 AND created_at = ?3 AND id = ?4 AND voided_at IS NULL'
     ).bind(now, store.id, at, id).run()
