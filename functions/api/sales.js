@@ -67,8 +67,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
 
     const dup = await env.DB.prepare(
-      'SELECT 1 AS x FROM sales2 WHERE store_id = ?1 AND created_at = ?2 AND id = ?3'
-    ).bind(store.id, at, id).first()
+      'SELECT 1 AS x FROM sales2 WHERE store_id = ?1 AND id = ?2'
+    ).bind(store.id, id).first()
     if (dup) return json({ ok: true, duplicate: true }, 200)
     return json({ error: 'daily_limit' }, 429)
   } catch (e) {
