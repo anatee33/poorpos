@@ -27,6 +27,13 @@ export async function onRequestGet({ request, env }) {
   const okIss = p.iss === 'https://accounts.google.com' || p.iss === 'accounts.google.com'
   if (p.aud !== env.GOOGLE_CLIENT_ID || !okIss || !p.email_verified || !p.sub) return fail('ข้อมูลจาก Google ไม่ถูกต้อง')
 
+  // ตอนปิดรับสมัคร ไม่สร้างแถวผู้ใช้ใหม่ (ไม่เก็บอีเมลของคนที่ยังสมัครไม่ได้) ให้เข้าได้เฉพาะคนที่มีบัญชีอยู่แล้ว
+  const open = String(env.SIGNUP_OPEN ?? 'false').toLowerCase()
+  if (open !== 'true' && open !== '1') {
+    const known = await env.DB.prepare('SELECT 1 AS x FROM users WHERE google_sub = ?1').bind(p.sub).first()
+    if (!known) return fail('ขณะนี้ Poor POS ยังไม่เปิดรับสมัครร้านใหม่')
+  }
+
   const row = await env.DB.prepare(
     `INSERT INTO users (google_sub, email, created_at) VALUES (?1, ?2, ?3)
      ON CONFLICT(google_sub) DO UPDATE SET email = excluded.email RETURNING id`
