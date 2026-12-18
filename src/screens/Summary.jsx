@@ -114,7 +114,7 @@ export default function Summary({ say, store, reload }) {
   const delPinOk = /^\d{4,6}$/.test(delPin)
   const changeOk = /^\d{4,6}$/.test(oldPin) && /^\d{4,6}$/.test(newPin)
   const recPinOk = /^\d{4,6}$/.test(recPin)
-  const n = bills.length
+  const n = bills.length; const bestDay = week.length > 1 ? Math.max(...week.map((r) => r.total)) : -1; const bestMonth = months && months.length > 1 ? Math.max(...months.map((r) => r.total)) : -1
 
   const closeVoid = () => { setTarget(null); setPin('') }
   const closeDel = () => { setDelOpen(false); setDelName(''); setDelPin('') }
@@ -302,7 +302,7 @@ export default function Summary({ say, store, reload }) {
           {tab === 'month' && months && months.map((r) => (
             <div key={r.m} className="flex justify-between items-center py-2 text-lg border-b border-stone-100 last:border-0">
               <span>
-                {monthName(r.m)}
+                {monthName(r.m)}{r.total > 0 && r.total === bestMonth && <span className="ml-2">🏆</span>}
                 {r.m === thisMonth && <span className="block text-sm text-stone-400">เดือนนี้ (ยังไม่ครบเดือน)</span>}
               </span>
               <span><span className="text-stone-400 mr-3">{r.bills} บิล</span><b>{baht(r.total)}</b></span>
@@ -311,7 +311,7 @@ export default function Summary({ say, store, reload }) {
           {tab === 'week' && week.length === 0 && <div className="text-stone-400">ยังไม่มียอดขาย</div>}
           {tab === 'week' && [...week].reverse().map((r) => (
             <div key={r.day} className="flex justify-between py-2 text-lg border-b border-stone-100 last:border-0">
-              <span>{new Date(r.day + 'T00:00:00+07:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+              <span>{new Date(r.day + 'T00:00:00+07:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' })}{r.total > 0 && r.total === bestDay && <span className="ml-2">🏆</span>}</span>
               <span><span className="text-stone-400 mr-3">{r.bills} บิล</span><b>{baht(r.total)}</b></span>
             </div>
           ))}
