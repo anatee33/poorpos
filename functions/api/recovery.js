@@ -25,15 +25,25 @@ export async function onRequestPost({ request, env }) {
 
     const now = Date.now()
     if (owner.pin_locked_until && owner.pin_locked_until > now) return json({ error: 'locked' }, 429)
+
+    // จองสิทธิ์ลอง PIN 1 ครั้งแบบอะตอมมิก (ถ้าล็อกอยู่จะไม่ได้แถวกลับมา) กันการยิงเดาพร้อมกันหลายครั้ง
+    const take = await env.DB.prepare(
+      'UPDATE staff SET pin_fails = COALESCE(pin_fails, 0) + 1 WHERE id = ?1 AND (pin_locked_until IS NULL OR pin_locked_until <= ?2) RETURNING pin_fails'
+    ).bind(owner.id, now).first()
+    if (!take) return json({ error: 'locked' }, 429)
+    if (take.pin_fails > MAX_FAILS) {
+      await env.DB.prepare('UPDATE staff SET pin_fails = 0, pin_locked_until = ?1 WHERE id = ?2')
+        .bind(now + LOCK_MS, owner.id).run()
+      return json({ error: 'locked' }, 429)
+    }
+
     const good = await verifyPin(pin, owner.pin_hash)
     if (!good) {
-      const fails = (owner.pin_fails || 0) + 1
-      if (fails >= MAX_FAILS) {
+      if (take.pin_fails >= MAX_FAILS) {
         await env.DB.prepare('UPDATE staff SET pin_fails = 0, pin_locked_until = ?1 WHERE id = ?2')
           .bind(now + LOCK_MS, owner.id).run()
         return json({ error: 'locked' }, 429)
       }
-      await env.DB.prepare('UPDATE staff SET pin_fails = ?1 WHERE id = ?2').bind(fails, owner.id).run()
       return json({ error: 'bad_pin' }, 403)
     }
 

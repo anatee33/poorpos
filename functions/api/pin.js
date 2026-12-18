@@ -31,15 +31,25 @@ export async function onRequestPost({ request, env }) {
       if (owner.pin_locked_until && owner.pin_locked_until > now) return json({ error: 'locked' }, 429)
       const old = String(b.old_pin || '')
       if (!/^\d{4,6}$/.test(old)) return json({ error: 'bad_old_pin' }, 400)
+
+      // จองสิทธิ์ลอง PIN เดิม 1 ครั้งแบบอะตอมมิก (ถ้าล็อกอยู่จะไม่ได้แถวกลับมา) กันการยิงเดาพร้อมกันหลายครั้ง
+      const take = await env.DB.prepare(
+        'UPDATE staff SET pin_fails = COALESCE(pin_fails, 0) + 1 WHERE id = ?1 AND (pin_locked_until IS NULL OR pin_locked_until <= ?2) RETURNING pin_fails'
+      ).bind(owner.id, now).first()
+      if (!take) return json({ error: 'locked' }, 429)
+      if (take.pin_fails > MAX_FAILS) {
+        await env.DB.prepare('UPDATE staff SET pin_fails = 0, pin_locked_until = ?1 WHERE id = ?2')
+          .bind(now + LOCK_MS, owner.id).run()
+        return json({ error: 'locked' }, 429)
+      }
+
       const good = await verifyPin(old, owner.pin_hash)
       if (!good) {
-        const fails = (owner.pin_fails || 0) + 1
-        if (fails >= MAX_FAILS) {
+        if (take.pin_fails >= MAX_FAILS) {
           await env.DB.prepare('UPDATE staff SET pin_fails = 0, pin_locked_until = ?1 WHERE id = ?2')
             .bind(now + LOCK_MS, owner.id).run()
           return json({ error: 'locked' }, 429)
         }
-        await env.DB.prepare('UPDATE staff SET pin_fails = ?1 WHERE id = ?2').bind(fails, owner.id).run()
         return json({ error: 'bad_old_pin' }, 403)
       }
       const newHash = await hashPin(pin)
@@ -53,26 +63,27 @@ export async function onRequestPost({ request, env }) {
     if (owner.recovery_locked_until && owner.recovery_locked_until > now) return json({ error: 'locked' }, 429)
     const code = String(b.recovery_code || '')
     if (!validCodeFormat(code)) return json({ error: 'bad_recovery_code' }, 400)
+
+    // จองสิทธิ์ลองรหัสกู้คืน 1 ครั้งแบบอะตอมมิก (วิธีเดียวกับด้านบน แต่ใช้ตัวนับของรหัสกู้คืน)
+    const takeRec = await env.DB.prepare(
+      'UPDATE staff SET recovery_fails = COALESCE(recovery_fails, 0) + 1 WHERE id = ?1 AND (recovery_locked_until IS NULL OR recovery_locked_until <= ?2) RETURNING recovery_fails'
+    ).bind(owner.id, now).first()
+    if (!takeRec) return json({ error: 'locked' }, 429)
+    if (takeRec.recovery_fails > MAX_FAILS) {
+      await env.DB.prepare('UPDATE staff SET recovery_fails = 0, recovery_locked_until = ?1 WHERE id = ?2')
+        .bind(now + LOCK_MS, owner.id).run()
+      return json({ error: 'locked' }, 429)
+    }
+
     const good = await verifyRecovery(code, owner.recovery_hash)
     if (!good) {
-      const fails = (owner.recovery_fails || 0) + 1
-      if (fails >= MAX_FAILS) {
+      if (takeRec.recovery_fails >= MAX_FAILS) {
         await env.DB.prepare('UPDATE staff SET recovery_fails = 0, recovery_locked_until = ?1 WHERE id = ?2')
           .bind(now + LOCK_MS, owner.id).run()
         return json({ error: 'locked' }, 429)
       }
-      await env.DB.prepare('UPDATE staff SET recovery_fails = ?1 WHERE id = ?2').bind(fails, owner.id).run()
       return json({ error: 'bad_recovery_code' }, 403)
     }
     const newHash = await hashPin(pin)
     const newCode = newRecoveryCode()
-    const newRecHash = await hashRecovery(newCode)
-    await env.DB.prepare(
-      'UPDATE staff SET pin_hash = ?1, pin_fails = 0, pin_locked_until = NULL, recovery_hash = ?2, recovery_fails = 0, recovery_locked_until = NULL WHERE id = ?3'
-    ).bind(newHash, newRecHash, owner.id).run()
-    return json({ ok: true, recovery_code: newCode })
-  } catch (e) {
-    console.error(e)
-    return json({ error: 'db_error' }, 500)
-  }
-}
+    const newRecHash = await
