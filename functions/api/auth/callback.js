@@ -2,7 +2,7 @@ import { getCookie, setCookie, signSession, unb64u } from '../../_lib/util.js'
 
 const HOME = '/'
 
-export async function onRequestGet({ request, env }) {
+async function handle({ request, env }) {
   const url = new URL(request.url)
   const code = url.searchParams.get('code')
   const state = url.searchParams.get('state')
@@ -43,4 +43,16 @@ export async function onRequestGet({ request, env }) {
   h.append('set-cookie', setCookie('pp_session', await signSession(env.SESSION_SECRET, row.id, 30), 30 * 86400))
   h.append('set-cookie', clear)
   return new Response(null, { status: 302, headers: h })
+}
+
+export async function onRequestGet(ctx) {
+  try {
+    return await handle(ctx)
+  } catch (e) {
+    console.error(e)
+    return new Response('ระบบขัดข้องชั่วคราว กรุณาลองเข้าสู่ระบบใหม่อีกครั้ง', {
+      status: 500,
+      headers: { 'set-cookie': setCookie('pp_state', '', 0), 'content-type': 'text/plain; charset=utf-8' },
+    })
+  }
 }
