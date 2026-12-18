@@ -86,4 +86,13 @@ export async function onRequestPost({ request, env }) {
     }
     const newHash = await hashPin(pin)
     const newCode = newRecoveryCode()
-    const newRecHash = await
+    const newRecHash = await hashRecovery(newCode)
+    await env.DB.prepare(
+      'UPDATE staff SET pin_hash = ?1, pin_fails = 0, pin_locked_until = NULL, recovery_hash = ?2, recovery_fails = 0, recovery_locked_until = NULL WHERE id = ?3'
+    ).bind(newHash, newRecHash, owner.id).run()
+    return json({ ok: true, recovery_code: newCode })
+  } catch (e) {
+    console.error(e)
+    return json({ error: 'db_error' }, 500)
+  }
+}
