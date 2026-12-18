@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const items = []
   let sum = 0
   for (const x of b.items) {
-    if (!x || !Number.isInteger(x.i) || !Number.isInteger(x.p) || x.p < 0 || !Number.isInteger(x.q) || x.q < 1 || x.q > 9999) {
+    if (!x || !Number.isInteger(x.i) || !Number.isInteger(x.p) || x.p < 0 || x.p > 100000000 || !Number.isInteger(x.q) || x.q < 1 || x.q > 9999) {
       return json({ error: 'bad_items' }, 400)
     }
     items.push({ i: x.i, n: String(x.n || '').slice(0, 80), p: x.p, q: x.q })
@@ -39,9 +39,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const discount = b.discount == null ? 0 : b.discount
   if (!Number.isInteger(discount) || discount < 0 || discount > sum) return json({ error: 'bad_discount' }, 400)
   const total = b.total
-  if (!Number.isInteger(total) || total < 0 || total !== sum - discount) return json({ error: 'bad_total' }, 400)
+  if (!Number.isInteger(total) || total < 0 || total !== sum - discount || total > 10000000000) return json({ error: 'bad_total' }, 400)
   const received = pay === 1 ? total : b.received
-  if (!Number.isInteger(received) || received < total) return json({ error: 'bad_received' }, 400)
+  if (!Number.isInteger(received) || received < total || received > 10000000000) return json({ error: 'bad_received' }, 400)
 
   // เวลาขาย: ใช้เวลาจากเครื่องได้ถ้าสมเหตุสมผล (บิลที่ค้างตอนออฟไลน์) ไม่งั้นใช้เวลาเซิร์ฟเวอร์
   const now = Date.now()
