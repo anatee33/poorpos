@@ -31,8 +31,8 @@ async function verifyTurnstile(token, secret, ip) {
 export async function onRequestPost({ request, env }) {
   const uid = await readSession(request, env)
   if (!uid) return json({ error: 'unauthorized' }, 401)
-  const open = String(env.SIGNUP_OPEN ?? 'true').toLowerCase()
-  if (open === 'false' || open === '0') return json({ error: 'signup_closed' }, 403)
+  const open = String(env.SIGNUP_OPEN ?? 'false').toLowerCase()
+  if (open !== 'true' && open !== '1') return json({ error: 'signup_closed' }, 403)
   let b
   try { b = await request.json() } catch { return json({ error: 'bad_json' }, 400) }
   const name = String(b.name || '').trim()
@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }) {
         'SELECT ?1, ?2, ?3, ?4 ' +
         'WHERE (SELECT COUNT(*) FROM stores WHERE created_at >= ?5) < ?6 AND (SELECT COUNT(*) FROM stores) < ?7'
       ).bind(uid, name, now + 30 * DAY, now, dayStart, dailyMax, storesMax),
-      env.DB.prepare("INSERT INTO staff (store_id, name, role, pin_hash, recovery_hash) SELECT id, 'เจ้าของ', 1, ?2, ?3 FROM stores WHERE owner_id = ?1")
+      env.DB.prepare("INSERT INTO staff (store_id, name, role, pin_hash, recovery_hash) SELECT id, 'เจ้าของ', 1, ?2, ?3 FROM stores WHERE owner_id = ?1 AND NOT EXISTS (SELECT 1 FROM staff WHERE staff.store_id = stores.id)")
         .bind(uid, pinHash, recoveryHash),
     ])
     if (!res[0].meta || !res[0].meta.changes) return json({ error: 'signup_full' }, 429)
