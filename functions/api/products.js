@@ -37,9 +37,9 @@ export async function onRequestPost({ request, env }) {
   try {
     const r = await env.DB.prepare(
       'INSERT INTO products (store_id, name, price, category, icon, sort_order) ' +
-      'SELECT ?1, ?2, ?3, ?4, ?5, COALESCE(MAX(sort_order), 0) + 1 FROM products WHERE store_id = ?1'
-    ).bind(store.id, name, price, category, icon).run()
-    return json({ product: { id: r.meta.last_row_id, name, price, category, icon } }, 201)
+      'SELECT ?1, ?2, ?3, ?4, ?5, COALESCE(MAX(sort_order), 0) + 1 FROM products WHERE store_id = ?1 HAVING COUNT(*) < ?6'
+    ).bind(store.id, name, price, category, icon, Number(env.PRODUCTS_MAX) > 0 ? Number(env.PRODUCTS_MAX) : 300).run()
+    return r.meta && r.meta.changes ? json({ product: { id: r.meta.last_row_id, name, price, category, icon } }, 201) : json({ error: 'products_full' }, 409)
   } catch (e) {
     console.error(e)
     return json({ error: 'db_error' }, 500)

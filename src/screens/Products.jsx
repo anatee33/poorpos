@@ -54,7 +54,7 @@ export default function Products({ store, products, setProducts, expired, say, r
       say('✅ เพิ่ม “' + data.name + '” แล้ว')
       setName(''); setPrice('')
     } catch (e) {
-      say('เพิ่มไม่สำเร็จ: ' + e.message)
+      say(e.message === 'products_full' ? 'สินค้าครบจำนวนสูงสุดแล้ว ลบรายการที่ไม่ใช้ก่อนเพิ่มใหม่' : 'เพิ่มไม่สำเร็จ: ' + e.message)
     } finally {
       setBusy(false)
     }
